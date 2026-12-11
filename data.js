@@ -1,0 +1,374 @@
+// 4-Series Page Roadmap (interactive season preview drawer)
+const SEASONS = [
+  {
+    id: 's1',
+    pill: '▶ S1: DSA Patterns',
+    title: 'Series 1: DSA Patterns (60 Reels)',
+    status: 'ACTIVE NOW',
+    tone: 'cyan',
+    summary:
+      'Covers all 18 core coding interview patterns using the NeetCode / Blind 75 core. Tight, visual, zero filler.',
+    topics: [
+      'Arrays & Hashing (Day 01 Live)',
+      'Two Pointers & Sliding Window',
+      'Stack & Binary Search',
+      'Linked Lists, Trees & Tries',
+      'Heaps, Backtracking, Graphs & Intervals',
+      'Greedy, Advanced Graphs, 1D/2D DP & Bit Math',
+    ],
+  },
+  {
+    id: 's2',
+    pill: 'S2: System Design',
+    title: 'Series 2: System Design in 60s (30 Reels)',
+    status: 'COMING NEXT',
+    tone: 'emerald',
+    summary:
+      'Stickmen running physical warehouses and restaurants make distributed systems click in 60 seconds.',
+    topics: [
+      'Load Balancers & Health Checks',
+      'Rate Limiters (Token Bucket / Sliding Window)',
+      'Consistent Hashing Rings',
+      'Caching Strategies (Write-Through / Write-Behind)',
+      'Message Queues (Kafka) & Backpressure',
+      'Database Sharding & Hot Keys',
+    ],
+  },
+  {
+    id: 's3',
+    pill: 'S3: Databases & Backends',
+    title: 'Series 3: How Databases & Backends Actually Work (20 Reels)',
+    status: 'PLANNED',
+    tone: 'cyan',
+    summary:
+      'Under-the-hood server & storage internals—how production backends actually behave under real load.',
+    topics: [
+      'B-Tree Indexing & Page Splits',
+      'ACID Transactions, Locks & MVCC',
+      'Connection Pooling & Thread Exhaustion',
+      'REST vs. gRPC (JSON vs. Protobuf)',
+      'Docker Containers (Namespaces & cgroups)',
+      'Memory Leaks, GC Pauses & OOM Kills',
+    ],
+  },
+  {
+    id: 's4',
+    pill: 'S4: Production AI',
+    title: 'Series 4: Production AI Engineering (25 Reels)',
+    status: 'PLANNED',
+    tone: 'gold',
+    summary:
+      'Stripped of hype and shown as real engineering systems—from tokens and vectors to reliable agent loops.',
+    topics: [
+      'Tokenization & Context Latency Budgets',
+      'Vector Search, Embeddings & HNSW',
+      'RAG Failure Modes & Hybrid Reranking',
+      'Structured Outputs & JSON Schema Retries',
+      'Agent Loops, Tool Calling & Guardrails',
+      'Production Evals & Cost Optimization',
+    ],
+  },
+];
+
+// Interactive 18-Pattern Master Order (with curated NeetCode / Blind 75 core problems)
+const PATTERN_TIERS = [
+  {
+    level: 'LEVEL 1 • FOUNDATIONS',
+    tone: 'cyan',
+    patterns: [
+      {
+        id: 'arrays-hashing',
+        name: 'Arrays & Hashing',
+        hint: '"Have I seen this before?" → Reach for a HashSet / HashMap.',
+        problems: [
+          {
+            id: 'lc-217',
+            title: '217. Contains Duplicate',
+            difficulty: 'Easy',
+            url: 'https://leetcode.com/problems/contains-duplicate/',
+            reelDay: 'DAY 01',
+          },
+          {
+            id: 'lc-242',
+            title: '242. Valid Anagram',
+            difficulty: 'Easy',
+            url: 'https://leetcode.com/problems/valid-anagram/',
+          },
+          {
+            id: 'lc-1',
+            title: '1. Two Sum',
+            difficulty: 'Easy',
+            url: 'https://leetcode.com/problems/two-sum/',
+          },
+          {
+            id: 'lc-49',
+            title: '49. Group Anagrams',
+            difficulty: 'Medium',
+            url: 'https://leetcode.com/problems/group-anagrams/',
+          },
+        ],
+      },
+      {
+        id: 'two-pointers',
+        name: 'Two Pointers',
+        hint: 'Sorted array or palindrome symmetry? Move L & R inward in O(n).',
+        problems: [
+          { id: 'lc-125', title: '125. Valid Palindrome', difficulty: 'Easy', url: 'https://leetcode.com/problems/valid-palindrome/' },
+          { id: 'lc-15', title: '15. 3Sum', difficulty: 'Medium', url: 'https://leetcode.com/problems/3sum/' },
+          { id: 'lc-11', title: '11. Container With Most Water', difficulty: 'Medium', url: 'https://leetcode.com/problems/container-with-most-water/' },
+        ],
+      },
+      {
+        id: 'sliding-window',
+        name: 'Sliding Window',
+        hint: 'Contiguous subarray/substring constraint? Expand right, shrink left.',
+        problems: [
+          { id: 'lc-121', title: '121. Best Time to Buy & Sell Stock', difficulty: 'Easy', url: 'https://leetcode.com/problems/best-time-to-buy-and-sell-stock/' },
+          { id: 'lc-3', title: '3. Longest Substring Without Repeating', difficulty: 'Medium', url: 'https://leetcode.com/problems/longest-substring-without-repeating-characters/' },
+          { id: 'lc-76', title: '76. Minimum Window Substring', difficulty: 'Hard', url: 'https://leetcode.com/problems/minimum-window-substring/' },
+        ],
+      },
+      {
+        id: 'stack',
+        name: 'Stack',
+        hint: 'Nested pairs or "next greater element"? Track unresolved items LIFO.',
+        problems: [
+          { id: 'lc-20', title: '20. Valid Parentheses', difficulty: 'Easy', url: 'https://leetcode.com/problems/valid-parentheses/' },
+          { id: 'lc-155', title: '155. Min Stack', difficulty: 'Medium', url: 'https://leetcode.com/problems/min-stack/' },
+          { id: 'lc-739', title: '739. Daily Temperatures', difficulty: 'Medium', url: 'https://leetcode.com/problems/daily-temperatures/' },
+        ],
+      },
+      {
+        id: 'binary-search',
+        name: 'Binary Search',
+        hint: 'Monotonic search space or sorted answer range? Cut in half each step.',
+        problems: [
+          { id: 'lc-704', title: '704. Binary Search', difficulty: 'Easy', url: 'https://leetcode.com/problems/binary-search/' },
+          { id: 'lc-33', title: '33. Search in Rotated Sorted Array', difficulty: 'Medium', url: 'https://leetcode.com/problems/search-in-rotated-sorted-array/' },
+          { id: 'lc-875', title: '875. Koko Eating Bananas', difficulty: 'Medium', url: 'https://leetcode.com/problems/koko-eating-bananas/' },
+        ],
+      },
+      {
+        id: 'linked-lists',
+        name: 'Linked Lists',
+        hint: 'Use dummy heads + fast/slow pointers to avoid null-edge headaches.',
+        problems: [
+          { id: 'lc-206', title: '206. Reverse Linked List', difficulty: 'Easy', url: 'https://leetcode.com/problems/reverse-linked-list/' },
+          { id: 'lc-21', title: '21. Merge Two Sorted Lists', difficulty: 'Easy', url: 'https://leetcode.com/problems/merge-two-sorted-lists/' },
+          { id: 'lc-141', title: '141. Linked List Cycle', difficulty: 'Easy', url: 'https://leetcode.com/problems/linked-list-cycle/' },
+        ],
+      },
+    ],
+  },
+  {
+    level: 'LEVEL 2 • CORE DATA STRUCTURES',
+    tone: 'emerald',
+    patterns: [
+      {
+        id: 'trees',
+        name: 'Trees',
+        hint: 'Solve for left & right subtrees first (DFS), or level-by-level (BFS).',
+        problems: [
+          { id: 'lc-226', title: '226. Invert Binary Tree', difficulty: 'Easy', url: 'https://leetcode.com/problems/invert-binary-tree/' },
+          { id: 'lc-102', title: '102. Binary Tree Level Order', difficulty: 'Medium', url: 'https://leetcode.com/problems/binary-tree-level-order-traversal/' },
+          { id: 'lc-235', title: '235. Lowest Common Ancestor of BST', difficulty: 'Medium', url: 'https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/' },
+        ],
+      },
+      {
+        id: 'tries',
+        name: 'Tries',
+        hint: 'Prefix dictionary lookups across many strings in O(word_length).',
+        problems: [
+          { id: 'lc-208', title: '208. Implement Trie (Prefix Tree)', difficulty: 'Medium', url: 'https://leetcode.com/problems/implement-trie-prefix-tree/' },
+          { id: 'lc-211', title: '211. Design Add & Search Words', difficulty: 'Medium', url: 'https://leetcode.com/problems/design-add-and-search-words-data-structure/' },
+          { id: 'lc-212', title: '212. Word Search II', difficulty: 'Hard', url: 'https://leetcode.com/problems/word-search-ii/' },
+        ],
+      },
+      {
+        id: 'heaps',
+        name: 'Heaps / Priority Queue',
+        hint: '"Top K" or streaming min/max? Maintain a size-K heap in O(n log K).',
+        problems: [
+          { id: 'lc-703', title: '703. Kth Largest Element in Stream', difficulty: 'Easy', url: 'https://leetcode.com/problems/kth-largest-element-in-a-stream/' },
+          { id: 'lc-215', title: '215. Kth Largest Element in Array', difficulty: 'Medium', url: 'https://leetcode.com/problems/kth-largest-element-in-an-array/' },
+          { id: 'lc-295', title: '295. Find Median from Data Stream', difficulty: 'Hard', url: 'https://leetcode.com/problems/find-median-from-data-stream/' },
+        ],
+      },
+      {
+        id: 'backtracking',
+        name: 'Backtracking',
+        hint: '"All combinations/subsets/paths"? Choose → Explore → Undo.',
+        problems: [
+          { id: 'lc-78', title: '78. Subsets', difficulty: 'Medium', url: 'https://leetcode.com/problems/subsets/' },
+          { id: 'lc-39', title: '39. Combination Sum', difficulty: 'Medium', url: 'https://leetcode.com/problems/combination-sum/' },
+          { id: 'lc-79', title: '79. Word Search', difficulty: 'Medium', url: 'https://leetcode.com/problems/word-search/' },
+        ],
+      },
+      {
+        id: 'graphs',
+        name: 'Graphs',
+        hint: 'Grid/network connectivity → DFS/BFS with visited; dependencies → Topo Sort.',
+        problems: [
+          { id: 'lc-200', title: '200. Number of Islands', difficulty: 'Medium', url: 'https://leetcode.com/problems/number-of-islands/' },
+          { id: 'lc-133', title: '133. Clone Graph', difficulty: 'Medium', url: 'https://leetcode.com/problems/clone-graph/' },
+          { id: 'lc-207', title: '207. Course Schedule', difficulty: 'Medium', url: 'https://leetcode.com/problems/course-schedule/' },
+        ],
+      },
+      {
+        id: 'intervals',
+        name: 'Intervals',
+        hint: 'Sort by start time first, then check prev.end >= curr.start.',
+        problems: [
+          { id: 'lc-56', title: '56. Merge Intervals', difficulty: 'Medium', url: 'https://leetcode.com/problems/merge-intervals/' },
+          { id: 'lc-57', title: '57. Insert Interval', difficulty: 'Medium', url: 'https://leetcode.com/problems/insert-interval/' },
+          { id: 'lc-435', title: '435. Non-overlapping Intervals', difficulty: 'Medium', url: 'https://leetcode.com/problems/non-overlapping-intervals/' },
+        ],
+      },
+    ],
+  },
+  {
+    level: 'LEVEL 3 • BOSS LEVEL',
+    tone: 'gold',
+    patterns: [
+      {
+        id: 'greedy',
+        name: 'Greedy',
+        hint: 'Local best choice stays globally optimal (jumps, gas, kadane).',
+        problems: [
+          { id: 'lc-53', title: '53. Maximum Subarray', difficulty: 'Medium', url: 'https://leetcode.com/problems/maximum-subarray/' },
+          { id: 'lc-55', title: '55. Jump Game', difficulty: 'Medium', url: 'https://leetcode.com/problems/jump-game/' },
+          { id: 'lc-134', title: '134. Gas Station', difficulty: 'Medium', url: 'https://leetcode.com/problems/gas-station/' },
+        ],
+      },
+      {
+        id: 'adv-graphs',
+        name: 'Advanced Graphs',
+        hint: 'Weighted shortest path → Dijkstra; dynamic connectivity → Union-Find.',
+        problems: [
+          { id: 'lc-743', title: '743. Network Delay Time', difficulty: 'Medium', url: 'https://leetcode.com/problems/network-delay-time/' },
+          { id: 'lc-1584', title: '1584. Min Cost to Connect All Points', difficulty: 'Medium', url: 'https://leetcode.com/problems/min-cost-to-connect-all-points/' },
+          { id: 'lc-787', title: '787. Cheapest Flights Within K Stops', difficulty: 'Medium', url: 'https://leetcode.com/problems/cheapest-flights-within-k-stops/' },
+        ],
+      },
+      {
+        id: '1d-dp',
+        name: '1D Dynamic Programming',
+        hint: 'Overlapping subproblems in 1 state index? Cache dp[i] from base cases.',
+        problems: [
+          { id: 'lc-70', title: '70. Climbing Stairs', difficulty: 'Easy', url: 'https://leetcode.com/problems/climbing-stairs/' },
+          { id: 'lc-198', title: '198. House Robber', difficulty: 'Medium', url: 'https://leetcode.com/problems/house-robber/' },
+          { id: 'lc-322', title: '322. Coin Change', difficulty: 'Medium', url: 'https://leetcode.com/problems/coin-change/' },
+        ],
+      },
+      {
+        id: '2d-dp',
+        name: '2D Dynamic Programming',
+        hint: 'Two strings or grid coordinates? State = dp[i][j] transition table.',
+        problems: [
+          { id: 'lc-62', title: '62. Unique Paths', difficulty: 'Medium', url: 'https://leetcode.com/problems/unique-paths/' },
+          { id: 'lc-1143', title: '1143. Longest Common Subsequence', difficulty: 'Medium', url: 'https://leetcode.com/problems/longest-common-subsequence/' },
+          { id: 'lc-72', title: '72. Edit Distance', difficulty: 'Medium', url: 'https://leetcode.com/problems/edit-distance/' },
+        ],
+      },
+      {
+        id: 'bit-manip',
+        name: 'Bit Manipulation',
+        hint: 'x ^ x = 0 cancels duplicates; n & (n - 1) strips the lowest set bit.',
+        problems: [
+          { id: 'lc-136', title: '136. Single Number', difficulty: 'Easy', url: 'https://leetcode.com/problems/single-number/' },
+          { id: 'lc-191', title: '191. Number of 1 Bits', difficulty: 'Easy', url: 'https://leetcode.com/problems/number-of-1-bits/' },
+          { id: 'lc-338', title: '338. Counting Bits', difficulty: 'Easy', url: 'https://leetcode.com/problems/counting-bits/' },
+        ],
+      },
+      {
+        id: 'math-geo',
+        name: 'Math & Geometry',
+        hint: 'Matrix layer rotation, transpose+reverse, or cycle detection via Floyd.',
+        problems: [
+          { id: 'lc-48', title: '48. Rotate Image', difficulty: 'Medium', url: 'https://leetcode.com/problems/rotate-image/' },
+          { id: 'lc-54', title: '54. Spiral Matrix', difficulty: 'Medium', url: 'https://leetcode.com/problems/spiral-matrix/' },
+          { id: 'lc-202', title: '202. Happy Number', difficulty: 'Easy', url: 'https://leetcode.com/problems/happy-number/' },
+        ],
+      },
+    ],
+  },
+];
+
+/**
+ * Easy 1-object-per-day expansion:
+ * Duplicate an object below at the top of EPISODES whenever you post a new Reel!
+ */
+const EPISODES = [
+  {
+    id: 'day-01',
+    dayNum: '01',
+    dayLabel: 'DAY 01 / 60',
+    badgeTone: 'cyan',
+    dmKeyword: 'HASHSET',
+    categories: ['pattern', 'code', 'cheatsheet'],
+    title: 'Contains Duplicate — HashSet Pattern',
+    summary:
+      'Stop comparing every element backwards in O(n²). Carry a Seen-Bag (HashSet) for instant O(1) lookup as you scan once.',
+    badComplexity: 'O(n²) Brute Force (TLE)',
+    goodComplexity: 'O(n) Time | O(n) Space',
+    patternQuestion: '"Have I seen this before?" → Reach for a HashSet.',
+    githubUrl: 'https://github.com/rajatstacks/s1-dsa-patterns/tree/main/day-01-contains-duplicate',
+    cheatSheetImg: './assets/day01_cover.png',
+    practiceLinks: [
+      { label: '217. Contains Duplicate', url: 'https://leetcode.com/problems/contains-duplicate/' },
+      { label: '242. Valid Anagram', url: 'https://leetcode.com/problems/valid-anagram/' },
+      { label: '1. Two Sum', url: 'https://leetcode.com/problems/two-sum/' },
+    ],
+    code: {
+      Python: `def containsDuplicate(nums: list[int]) -> bool:
+    seen = set()
+    for num in nums:
+        if num in seen:
+            return True
+        seen.add(num)
+    return False`,
+      'C++': `bool containsDuplicate(vector<int>& nums) {
+    unordered_set<int> seen;
+    for (int num : nums) {
+        if (seen.count(num)) return true;
+        seen.insert(num);
+    }
+    return false;
+}`,
+      Java: `public boolean containsDuplicate(int[] nums) {
+    Set<Integer> seen = new HashSet<>();
+    for (int num : nums) {
+        if (!seen.add(num)) return true;
+    }
+    return false;
+}`,
+      JavaScript: `function containsDuplicate(nums) {
+  const seen = new Set();
+  for (const num of nums) {
+    if (seen.has(num)) return true;
+    seen.add(num);
+  }
+  return false;
+}`,
+    },
+  },
+  {
+    id: 'day-00',
+    dayNum: '00',
+    dayLabel: 'DAY 00 / 60',
+    badgeTone: 'gold',
+    dmKeyword: 'ROADMAP',
+    categories: ['roadmap', 'cheatsheet'],
+    title: '18 Core DSA Patterns — Complete 60-Day Order',
+    summary:
+      'Stop grinding 3,000 random LeetCode problems. Master these exact 18 patterns across 3 levels in 60 visual breakdowns.',
+    badComplexity: '3,000+ Random Problems',
+    goodComplexity: '18 Patterns • 60 Days',
+    patternQuestion: 'Follow the exact order: Level 1 (Foundations) → Level 2 (Core DS) → Level 3 (Boss).',
+    githubUrl: 'https://github.com/rajatstacks/s1-dsa-patterns/tree/main/day-00-roadmap',
+    cheatSheetImg: './assets/day00_cover.png',
+    practiceLinks: [{ label: 'Open Interactive 18-Pattern Tracker ↑', url: '#roadmap-tracker' }],
+    code: null,
+  },
+  // ADD DAY 02 HERE: copy the day-01 object above and update id, dayNum, dayLabel, dmKeyword, title, and code!
+];

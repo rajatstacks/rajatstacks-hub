@@ -1,0 +1,564 @@
+/* global SEASONS, PATTERN_TIERS, EPISODES (loaded from ./data.js) */
+
+const STORAGE_KEY = 'rajatstacks_tracker_v2';
+
+const seasonsStripEl = document.getElementById('seasons-strip');
+const seasonDrawerEl = document.getElementById('season-drawer');
+
+const trackerBodyEl = document.getElementById('tracker-body');
+const trackerGridEl = document.getElementById('tracker-grid');
+const trackerPatternsCountEl = document.getElementById('tracker-patterns-count');
+const trackerProblemsCountEl = document.getElementById('tracker-problems-count');
+const trackerFillEl = document.getElementById('tracker-fill');
+const toggleTrackerBtn = document.getElementById('toggle-tracker-btn');
+const trackerFilterBtns = document.querySelectorAll('#tracker-filters .filter-chip');
+const exportProgressBtn = document.getElementById('export-progress-btn');
+const importProgressInput = document.getElementById('import-progress-input');
+const resetProgressBtn = document.getElementById('reset-progress-btn');
+
+const feedEl = document.getElementById('episodes-feed');
+const emptyStateEl = document.getElementById('empty-state');
+const searchInputEl = document.getElementById('search-input');
+const resetFiltersBtn = document.getElementById('reset-filters-btn');
+const filterTabs = document.querySelectorAll('#filter-tabs .tab');
+
+const modalEl = document.getElementById('modal');
+const modalImgEl = document.getElementById('modal-img');
+const modalDownloadEl = document.getElementById('modal-download');
+const modalCloseBtn = document.getElementById('modal-close');
+const modalBackdrop = document.querySelector('.modal-backdrop');
+
+let activeCategory = 'all';
+let searchQuery = '';
+let trackerFilter = 'all';
+let activeSeasonId = null;
+const expandedPatterns = new Set(['arrays-hashing']);
+
+// --- PERSISTENCE (v2 tracks both patterns & individual problems; migrates v1 cleanly) ---
+function loadState() {
+  try {
+    const rawV2 = localStorage.getItem(STORAGE_KEY);
+    if (rawV2) {
+      const parsed = JSON.parse(rawV2);
+      return {
+        patterns: new Set(parsed.patterns || []),
+        problems: new Set(parsed.problems || []),
+      };
+    }
+    const rawV1 = localStorage.getItem('rajatstacks_tracker_v1');
+    if (rawV1) {
+      return { patterns: new Set(JSON.parse(rawV1)), problems: new Set() };
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return { patterns: new Set(), problems: new Set() };
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        patterns: [...state.patterns],
+        problems: [...state.problems],
+      }),
+    );
+  } catch {
+    // ignore
+  }
+}
+
+const state = loadState();
+const allPatterns = PATTERN_TIERS.flatMap((t) => t.patterns);
+const totalPatterns = allPatterns.length;
+const totalProblems = allPatterns.reduce((sum, p) => sum + p.problems.length, 0);
+
+// --- 4-SERIES INTERACTIVE SEASON PILLS ---
+function renderSeasons() {
+  seasonsStripEl.innerHTML = '';
+  for (const s of SEASONS) {
+    const btn = document.createElement('button');
+    const isOpen = activeSeasonId === s.id;
+    btn.className = `season-pill ${isOpen || (!activeSeasonId && s.id === 's1') ? `active-${s.tone}` : ''}`;
+    btn.textContent = s.pill;
+    btn.setAttribute('aria-expanded', String(isOpen));
+    btn.addEventListener('click', () => {
+      activeSeasonId = activeSeasonId === s.id ? null : s.id;
+      renderSeasons();
+      renderSeasonDrawer();
+    });
+    seasonsStripEl.appendChild(btn);
+  }
+}
+
+function renderSeasonDrawer() {
+  if (!activeSeasonId) {
+    seasonDrawerEl.hidden = true;
+    seasonDrawerEl.innerHTML = '';
+    return;
+  }
+  const s = SEASONS.find((item) => item.id === activeSeasonId);
+  if (!s) return;
+  seasonDrawerEl.hidden = false;
+  seasonDrawerEl.innerHTML = `
+    <div class="season-drawer-head">
+      <div>
+        <span class="badge badge-${s.tone}">${s.status}</span>
+        <h3>${s.title}</h3>
+      </div>
+      <button class="drawer-close" id="close-season-drawer">Close ✕</button>
+    </div>
+    <p class="muted">${s.summary}</p>
+    <div class="season-topics">
+      ${s.topics.map((t) => `<div class="season-topic-chip">${t}</div>`).join('')}
+    </div>
+  `;
+  document.getElementById('close-season-drawer').addEventListener('click', () => {
+    activeSeasonId = null;
+    renderSeasons();
+    renderSeasonDrawer();
+  });
+}
+
+// --- INTERACTIVE 18-PATTERN + PROBLEM TRACKER ---
+function isPatternMastered(pattern) {
+  if (state.patterns.has(pattern.id)) return true;
+  return pattern.problems.length > 0 && pattern.problems.every((prob) => state.problems.has(prob.id));
+}
+
+function updateProgressUI() {
+  const masteredCount = allPatterns.filter(isPatternMastered).length;
+  const solvedCount = state.problems.size;
+  trackerPatternsCountEl.textContent = `${masteredCount} / ${totalPatterns}`;
+  trackerProblemsCountEl.textContent = `${solvedCount} / ${totalProblems}`;
+
+  // Weighted progress across problems (or patterns if user checks pattern-level boxes)
+  const pct = totalProblems > 0
+    ? Math.max(
+        Math.round((solvedCount / totalProblems) * 100),
+        Math.round((masteredCount / totalPatterns) * 100),
+      )
+    : 0;
+  trackerFillEl.style.width = `${Math.min(100, pct)}%`;
+}
+
+function renderTracker() {
+  trackerGridEl.innerHTML = '';
+
+  for (const tier of PATTERN_TIERS) {
+    const visiblePatterns = tier.patterns.filter((pat) => {
+      const mastered = isPatternMastered(pat);
+      if (trackerFilter === 'todo') return !mastered;
+      if (trackerFilter === 'mastered') return mastered;
+      return true;
+    });
+    if (visiblePatterns.length === 0) continue;
+
+    const box = document.createElement('div');
+    box.className = `tier-box ${tier.tone}`;
+
+    const title = document.createElement('div');
+    title.className = 'tier-title';
+    title.textContent = tier.level;
+    box.appendChild(title);
+
+    for (const pat of visiblePatterns) {
+      const mastered = isPatternMastered(pat);
+      const solvedInPat = pat.problems.filter((pr) => state.problems.has(pr.id)).length;
+      const isExpanded = expandedPatterns.has(pat.id);
+
+      const acc = document.createElement('div');
+      acc.className = `pattern-accordion ${mastered ? 'mastered' : ''}`;
+
+      const row = document.createElement('div');
+      row.className = 'pattern-row';
+
+      const checkLabel = document.createElement('label');
+      checkLabel.className = 'pattern-check-wrap';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = mastered;
+      cb.addEventListener('change', () => {
+        if (cb.checked) {
+          state.patterns.add(pat.id);
+          pat.problems.forEach((pr) => state.problems.add(pr.id));
+        } else {
+          state.patterns.delete(pat.id);
+          pat.problems.forEach((pr) => state.problems.delete(pr.id));
+        }
+        saveState();
+        renderTracker();
+      });
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'pattern-name';
+      nameSpan.textContent = pat.name;
+      checkLabel.append(cb, nameSpan);
+
+      const expandBtn = document.createElement('button');
+      expandBtn.className = 'pattern-expand-btn';
+      expandBtn.textContent = `${solvedInPat}/${pat.problems.length} ${isExpanded ? '▴' : '▾'}`;
+      expandBtn.addEventListener('click', () => {
+        if (expandedPatterns.has(pat.id)) expandedPatterns.delete(pat.id);
+        else expandedPatterns.add(pat.id);
+        renderTracker();
+      });
+
+      row.append(checkLabel, expandBtn);
+      acc.appendChild(row);
+
+      if (isExpanded) {
+        const plist = document.createElement('div');
+        plist.className = 'problem-list';
+
+        if (pat.hint) {
+          const hint = document.createElement('div');
+          hint.className = 'pattern-hint';
+          hint.textContent = pat.hint;
+          plist.appendChild(hint);
+        }
+
+        for (const prob of pat.problems) {
+          const isSolved = state.problems.has(prob.id);
+          const prow = document.createElement('div');
+          prow.className = `problem-row ${isSolved ? 'solved' : ''}`;
+
+          const pleft = document.createElement('div');
+          pleft.className = 'problem-left';
+
+          const pcb = document.createElement('input');
+          pcb.type = 'checkbox';
+          pcb.checked = isSolved;
+          pcb.setAttribute('aria-label', `Mark ${prob.title} solved`);
+          pcb.addEventListener('change', () => {
+            if (pcb.checked) {
+              state.problems.add(prob.id);
+              if (pat.problems.every((item) => state.problems.has(item.id))) {
+                state.patterns.add(pat.id);
+              }
+            } else {
+              state.problems.delete(prob.id);
+              state.patterns.delete(pat.id);
+            }
+            saveState();
+            renderTracker();
+          });
+
+          const plink = document.createElement('a');
+          plink.className = 'problem-link';
+          plink.href = prob.url;
+          plink.target = '_blank';
+          plink.rel = 'noopener noreferrer';
+          plink.textContent = prob.title;
+          pleft.append(pcb, plink);
+
+          const ptags = document.createElement('div');
+          ptags.className = 'problem-tags';
+          if (prob.reelDay) {
+            const rtag = document.createElement('a');
+            rtag.className = 'reel-tag';
+            rtag.href = `#day-${prob.reelDay.split(' ')[1]}`;
+            rtag.textContent = prob.reelDay;
+            ptags.appendChild(rtag);
+          }
+          const dtag = document.createElement('span');
+          dtag.className = `diff-tag diff-${prob.difficulty.toLowerCase()}`;
+          dtag.textContent = prob.difficulty;
+          ptags.appendChild(dtag);
+
+          prow.append(pleft, ptags);
+          plist.appendChild(prow);
+        }
+
+        acc.appendChild(plist);
+      }
+
+      box.appendChild(acc);
+    }
+
+    trackerGridEl.appendChild(box);
+  }
+
+  updateProgressUI();
+}
+
+function setTrackerOpen(open) {
+  trackerBodyEl.hidden = !open;
+  toggleTrackerBtn.textContent = open
+    ? 'Hide Interactive 18-Pattern Checklist ▴'
+    : 'Show Interactive 18-Pattern Checklist ▾';
+}
+
+toggleTrackerBtn.addEventListener('click', () => {
+  setTrackerOpen(trackerBodyEl.hidden);
+});
+
+trackerFilterBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    trackerFilter = btn.dataset.filter;
+    trackerFilterBtns.forEach((b) => b.classList.toggle('active', b === btn));
+    renderTracker();
+  });
+});
+
+exportProgressBtn.addEventListener('click', () => {
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    patterns: [...state.patterns],
+    problems: [...state.problems],
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'rajatstacks-dsa-progress.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+});
+
+importProgressInput.addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    state.patterns = new Set(Array.isArray(parsed.patterns) ? parsed.patterns : []);
+    state.problems = new Set(Array.isArray(parsed.problems) ? parsed.problems : []);
+    saveState();
+    renderTracker();
+  } catch {
+    alert('Invalid progress JSON file.');
+  } finally {
+    importProgressInput.value = '';
+  }
+});
+
+resetProgressBtn.addEventListener('click', () => {
+  if (!confirm('Reset all pattern and problem progress?')) return;
+  state.patterns.clear();
+  state.problems.clear();
+  saveState();
+  renderTracker();
+});
+
+// --- EPISODES FEED ---
+function renderEpisodes(highlightId = null) {
+  const q = searchQuery.trim().toLowerCase();
+  const filtered = EPISODES.filter((ep) => {
+    const catMatch = activeCategory === 'all' || ep.categories.includes(activeCategory);
+    if (!catMatch) return false;
+    if (!q) return true;
+    const haystack = [ep.dayLabel, ep.dayNum, ep.dmKeyword, ep.title, ep.summary, ep.patternQuestion]
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(q);
+  });
+
+  feedEl.innerHTML = '';
+  emptyStateEl.hidden = filtered.length > 0;
+
+  for (const ep of filtered) {
+    const card = document.createElement('article');
+    card.className = `episode-card ${highlightId === ep.id ? 'highlight-pulse' : ''}`;
+    card.id = ep.id;
+
+    const top = document.createElement('div');
+    top.className = 'episode-top';
+
+    const badges = document.createElement('div');
+    badges.className = 'episode-badges';
+    badges.innerHTML = `
+      <span class="badge badge-${ep.badgeTone}">${ep.dayLabel}</span>
+      <span class="dm-keyword">DM: ${ep.dmKeyword}</span>
+    `;
+    top.appendChild(badges);
+    card.appendChild(top);
+
+    const h3 = document.createElement('h3');
+    h3.textContent = ep.title;
+    card.appendChild(h3);
+
+    const p = document.createElement('p');
+    p.className = 'muted';
+    p.textContent = ep.summary;
+    card.appendChild(p);
+
+    const comp = document.createElement('div');
+    comp.className = 'complexity-line';
+    comp.innerHTML = `
+      <span class="bad-comp">${ep.badComplexity}</span>
+      <span class="muted">→</span>
+      <span class="good-comp">${ep.goodComplexity}</span>
+    `;
+    card.appendChild(comp);
+
+    const quote = document.createElement('div');
+    quote.className = 'pattern-quote';
+    quote.textContent = ep.patternQuestion;
+    card.appendChild(quote);
+
+    if (ep.code) {
+      const langs = Object.keys(ep.code);
+      let activeLang = langs[0];
+
+      const codeBox = document.createElement('div');
+      codeBox.className = 'code-box';
+
+      const codeHead = document.createElement('div');
+      codeHead.className = 'code-header';
+
+      const langTabs = document.createElement('div');
+      langTabs.className = 'lang-tabs';
+
+      const pre = document.createElement('pre');
+      pre.className = 'code-pre';
+      const codeEl = document.createElement('code');
+      codeEl.textContent = ep.code[activeLang];
+      pre.appendChild(codeEl);
+
+      langs.forEach((lang) => {
+        const btn = document.createElement('button');
+        btn.className = `lang-btn ${lang === activeLang ? 'active' : ''}`;
+        btn.textContent = lang;
+        btn.addEventListener('click', () => {
+          activeLang = lang;
+          codeEl.textContent = ep.code[lang];
+          langTabs.querySelectorAll('.lang-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        });
+        langTabs.appendChild(btn);
+      });
+
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'copy-btn';
+      copyBtn.textContent = 'Copy Code';
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(ep.code[activeLang]);
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => (copyBtn.textContent = 'Copy Code'), 1500);
+        } catch {
+          copyBtn.textContent = 'Select & Copy';
+        }
+      });
+
+      codeHead.append(langTabs, copyBtn);
+      codeBox.append(codeHead, pre);
+      card.appendChild(codeBox);
+    }
+
+    if (ep.practiceLinks?.length) {
+      const prac = document.createElement('div');
+      prac.className = 'practice-list';
+      const lbl = document.createElement('span');
+      lbl.className = 'muted';
+      lbl.textContent = 'Try next:';
+      prac.appendChild(lbl);
+
+      ep.practiceLinks.forEach((item) => {
+        const a = document.createElement('a');
+        a.className = 'practice-chip';
+        a.textContent = item.label;
+        a.href = item.url;
+        if (item.url.startsWith('http')) {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        } else {
+          a.addEventListener('click', () => setTrackerOpen(true));
+        }
+        prac.appendChild(a);
+      });
+      card.appendChild(prac);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'episode-actions';
+
+    if (ep.cheatSheetImg) {
+      const csBtn = document.createElement('button');
+      csBtn.className = 'btn btn-gold';
+      csBtn.textContent = 'View Cheat Sheet';
+      csBtn.addEventListener('click', () => openModal(ep.cheatSheetImg, `${ep.id}-cheat-sheet.png`));
+      actions.appendChild(csBtn);
+    }
+
+    if (ep.githubUrl) {
+      const ghLink = document.createElement('a');
+      ghLink.className = 'btn btn-emerald';
+      ghLink.href = ep.githubUrl;
+      ghLink.target = '_blank';
+      ghLink.rel = 'noopener noreferrer';
+      ghLink.textContent = 'Open GitHub Notes →';
+      actions.appendChild(ghLink);
+    }
+
+    card.appendChild(actions);
+    feedEl.appendChild(card);
+  }
+}
+
+// --- MODAL ---
+function openModal(imgSrc, filename) {
+  modalImgEl.src = imgSrc;
+  modalDownloadEl.href = imgSrc;
+  modalDownloadEl.download = filename;
+  modalEl.hidden = false;
+}
+
+function closeModal() {
+  modalEl.hidden = true;
+}
+
+modalCloseBtn.addEventListener('click', closeModal);
+modalBackdrop.addEventListener('click', closeModal);
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !modalEl.hidden) closeModal();
+});
+
+// --- FILTER / SEARCH / DEEP LINKING (?q=HASHSET, ?day=01, #tracker) ---
+filterTabs.forEach((tab) => {
+  tab.addEventListener('click', () => {
+    activeCategory = tab.dataset.cat;
+    filterTabs.forEach((t) => t.classList.toggle('active', t === tab));
+    renderEpisodes();
+  });
+});
+
+searchInputEl.addEventListener('input', (e) => {
+  searchQuery = e.target.value;
+  renderEpisodes();
+});
+
+resetFiltersBtn.addEventListener('click', () => {
+  activeCategory = 'all';
+  searchQuery = '';
+  searchInputEl.value = '';
+  filterTabs.forEach((t) => t.classList.toggle('active', t.dataset.cat === 'all'));
+  renderEpisodes();
+});
+
+const params = new URLSearchParams(window.location.search);
+const initialQ = params.get('q');
+const initialDay = params.get('day');
+let highlightId = null;
+
+if (initialQ) {
+  searchQuery = initialQ;
+  searchInputEl.value = initialQ;
+}
+if (initialDay) {
+  const norm = initialDay.startsWith('day-') ? initialDay : `day-${initialDay.padStart(2, '0')}`;
+  highlightId = norm;
+}
+
+renderSeasons();
+renderSeasonDrawer();
+renderTracker();
+renderEpisodes(highlightId);
+
+if (window.location.hash === '#tracker') {
+  setTrackerOpen(true);
+}
+if (highlightId) {
+  const target = document.getElementById(highlightId);
+  if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}

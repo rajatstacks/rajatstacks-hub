@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>rajatstacks — Visual CS &amp; AI Engineering Hub</title>
+    <meta
+      name="description"
+      content="Visual CS, DSA Patterns, System Design, Databases & Production AI cheat sheets, code solutions, and interactive tracker by @rajatstacks."
+    />
+    <link rel="icon" type="image/png" href="./assets/avatar.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="bg-glow"></div>
+    <div class="bg-grid"></div>
+
+    <main class="container">
+      <!-- PROFILE HERO -->
+      <header class="profile-header">
+        <div class="avatar-ring">
+          <img src="./assets/avatar.png" alt="@rajatstacks avatar" class="avatar-img" />
+        </div>
+        <div class="handle-pill">
+          <span class="dot-live"></span>
+          <span>@rajatstacks</span>
+        </div>
+        <h1>Visual CS &amp; AI Engineering</h1>
+        <p class="bio-copy">
+          3D Stickman Breakdowns (Zero Fluff). Free code solutions, cheat sheets &amp; interactive trackers from my Reels.
+        </p>
+
+        <div class="social-links">
+          <a href="https://instagram.com/rajatstacks" target="_blank" rel="noopener noreferrer" class="btn btn-cyan">
+            Instagram @rajatstacks
+          </a>
+          <a href="https://github.com/rajatstacks/s1-dsa-patterns" target="_blank" rel="noopener noreferrer" class="btn btn-emerald">
+            GitHub s1-dsa-patterns
+          </a>
+        </div>
+
+        <!-- INTERACTIVE 4-SERIES ROADMAP PILLS -->
+        <div id="seasons-strip" class="seasons-strip" role="tablist" aria-label="4-Series Roadmap"></div>
+        <section id="season-drawer" class="season-drawer" hidden></section>
+      </header>
+
+      <!-- FEATURED INTERACTIVE 18-PATTERN + PROBLEM TRACKER -->
+      <section class="featured-card" id="roadmap-tracker">
+        <div class="featured-head">
+          <div>
+            <span class="badge badge-gold">PINNED • SERIES 1 INTERACTIVE TRACKER</span>
+            <h2>18 Core DSA Patterns Roadmap</h2>
+            <p class="muted">Click any pattern to expand curated NeetCode / Blind 75 problems. Saved locally in your browser.</p>
+          </div>
+          <div class="progress-widget">
+            <div class="progress-metrics">
+              <div class="metric-row">
+                <span class="muted">Patterns</span>
+                <span id="tracker-patterns-count" class="mono cyan">0 / 18</span>
+              </div>
+              <div class="metric-row">
+                <span class="muted">Problems</span>
+                <span id="tracker-problems-count" class="mono emerald">0 / 56</span>
+              </div>
+            </div>
+            <div class="progress-bar">
+              <div id="tracker-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tracker-toggle-row">
+          <button id="toggle-tracker-btn" class="btn btn-ghost">Show Interactive 18-Pattern Checklist ▾</button>
+          <a
+            href="https://github.com/rajatstacks/s1-dsa-patterns/tree/main/day-00-roadmap"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="link-mono"
+          >
+            Open on GitHub →
+          </a>
+        </div>
+
+        <div id="tracker-body" class="tracker-body" hidden>
+          <div class="tracker-toolbar">
+            <div id="tracker-filters" class="tracker-filters">
+              <button class="filter-chip active" data-filter="all">All</button>
+              <button class="filter-chip" data-filter="todo">To Do</button>
+              <button class="filter-chip" data-filter="mastered">Mastered</button>
+            </div>
+            <div class="tracker-io">
+              <button id="export-progress-btn" class="io-btn">Export JSON</button>
+              <label class="io-btn" for="import-progress-input">Import JSON</label>
+              <input id="import-progress-input" type="file" accept="application/json" hidden />
+              <button id="reset-progress-btn" class="io-btn io-danger">Reset</button>
+            </div>
+          </div>
+          <div id="tracker-grid" class="tracker-grid"></div>
+        </div>
+      </section>
+
+      <!-- SEARCH & FILTER CONTROLS -->
+      <section class="controls-bar">
+        <div class="search-wrap">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Search by day, topic, or DM keyword (e.g. HASHSET, ROADMAP)..."
+            aria-label="Search resources"
+          />
+        </div>
+        <div id="filter-tabs" class="filter-tabs" role="tablist">
+          <button class="tab active" data-cat="all">All</button>
+          <button class="tab" data-cat="roadmap">Roadmaps</button>
+          <button class="tab" data-cat="pattern">DSA Patterns</button>
+          <button class="tab" data-cat="code">Code Solutions</button>
+          <button class="tab" data-cat="cheatsheet">Cheat Sheets</button>
+        </div>
+      </section>
+
+      <!-- EPISODE CARDS FEED -->
+      <section id="episodes-feed" class="episodes-feed"></section>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <p>No matching guides found.</p>
+        <button id="reset-filters-btn" class="btn btn-cyan">Show All Resources</button>
+      </div>
+
+      <footer class="footer">
+        <p>© 2026 <span class="cyan">@rajatstacks</span> • Built for Series 1–4</p>
+      </footer>
+    </main>
+
+    <!-- CHEAT SHEET MODAL -->
+    <div id="modal" class="modal" hidden>
+      <div class="modal-backdrop"></div>
+      <div class="modal-content">
+        <button id="modal-close" class="modal-close" aria-label="Close preview">✕</button>
+        <img id="modal-img" src="" alt="Cheat sheet preview" />
+        <div class="modal-actions">
+          <a id="modal-download" href="" download class="btn btn-gold">Download PNG Cheat Sheet</a>
+        </div>
+      </div>
+    </div>
+
+    <script defer src="./data.js"></script>
+    <script defer src="./app.js"></script>
+  </body>
+</html>
