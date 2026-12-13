@@ -446,28 +446,53 @@ function renderEpisodes(highlightId = null) {
       card.appendChild(codeBox);
     }
 
-    if (ep.practiceLinks?.length) {
-      const prac = document.createElement('div');
-      prac.className = 'practice-list';
-      const lbl = document.createElement('span');
-      lbl.className = 'muted';
-      lbl.textContent = 'Try next:';
-      prac.appendChild(lbl);
+    if (ep.solveProblem || ep.practiceLinks?.length) {
+      const pracStack = document.createElement('div');
+      pracStack.className = 'practice-stack';
 
-      ep.practiceLinks.forEach((item) => {
-        const a = document.createElement('a');
-        a.className = 'practice-chip';
-        a.textContent = item.label;
-        a.href = item.url;
-        if (item.url.startsWith('http')) {
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-        } else {
-          a.addEventListener('click', () => setTrackerOpen(true));
-        }
-        prac.appendChild(a);
-      });
-      card.appendChild(prac);
+      if (ep.solveProblem) {
+        const solveRow = document.createElement('div');
+        solveRow.className = 'practice-list';
+        const sLbl = document.createElement('span');
+        sLbl.className = 'muted';
+        sLbl.textContent = 'Solve Now on LeetCode:';
+        const sLink = document.createElement('a');
+        sLink.className = 'practice-chip solve-chip';
+        sLink.textContent = `${ep.solveProblem.label} ↗`;
+        sLink.href = ep.solveProblem.url;
+        sLink.target = '_blank';
+        sLink.rel = 'noopener noreferrer';
+        solveRow.append(sLbl, sLink);
+        pracStack.appendChild(solveRow);
+      }
+
+      if (ep.practiceLinks?.length) {
+        const prac = document.createElement('div');
+        prac.className = 'practice-list';
+        const isInternalOnly = ep.practiceLinks.every((item) => !item.url.startsWith('http'));
+        const lbl = document.createElement('span');
+        lbl.className = 'muted';
+        lbl.textContent = isInternalOnly ? 'Quick Jump:' : 'Try Next on LeetCode:';
+        prac.appendChild(lbl);
+
+        ep.practiceLinks.forEach((item) => {
+          const a = document.createElement('a');
+          a.className = 'practice-chip';
+          const isExternal = item.url.startsWith('http');
+          a.textContent = isExternal ? `${item.label} ↗` : item.label;
+          a.href = item.url;
+          if (isExternal) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+          } else {
+            a.addEventListener('click', () => setTrackerOpen(true));
+          }
+          prac.appendChild(a);
+        });
+        pracStack.appendChild(prac);
+      }
+
+      card.appendChild(pracStack);
     }
 
     const actions = document.createElement('div');

@@ -315,8 +315,8 @@ const EPISODES = [
     patternQuestion: '"Same characters rearranged?" → Use a 26-slot Frequency Array.',
     githubUrl: 'https://github.com/rajatstacks/s1-dsa-patterns/tree/main/day-02-valid-anagram',
     cheatSheetImg: './assets/day02_cover.png',
+    solveProblem: { label: '242. Valid Anagram', url: 'https://leetcode.com/problems/valid-anagram/' },
     practiceLinks: [
-      { label: '242. Valid Anagram', url: 'https://leetcode.com/problems/valid-anagram/' },
       { label: '49. Group Anagrams', url: 'https://leetcode.com/problems/group-anagrams/' },
       { label: '1. Two Sum', url: 'https://leetcode.com/problems/two-sum/' },
     ],
@@ -382,8 +382,8 @@ const EPISODES = [
     patternQuestion: '"Have I seen this before?" → Reach for a HashSet.',
     githubUrl: 'https://github.com/rajatstacks/s1-dsa-patterns/tree/main/day-01-contains-duplicate',
     cheatSheetImg: './assets/day01_cover.png',
+    solveProblem: { label: '217. Contains Duplicate', url: 'https://leetcode.com/problems/contains-duplicate/' },
     practiceLinks: [
-      { label: '217. Contains Duplicate', url: 'https://leetcode.com/problems/contains-duplicate/' },
       { label: '242. Valid Anagram', url: 'https://leetcode.com/problems/valid-anagram/' },
       { label: '1. Two Sum', url: 'https://leetcode.com/problems/two-sum/' },
     ],
