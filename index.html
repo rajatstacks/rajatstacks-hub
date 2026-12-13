@@ -22,7 +22,7 @@
     <div class="bg-grid"></div>
 
     <main class="container">
-      <!-- PROFILE HERO -->
+      <!-- PROFILE HERO (COMPACT ON MOBILE FOR SINGLE-LINK DM TRAFFIC) -->
       <header class="profile-header">
         <div class="avatar-ring">
           <img src="./assets/avatar.png" alt="@rajatstacks avatar" class="avatar-img" />
@@ -43,6 +43,9 @@
           <a href="https://github.com/rajatstacks/s1-dsa-patterns" target="_blank" rel="noopener noreferrer" class="btn btn-emerald">
             GitHub s1-dsa-patterns
           </a>
+          <a href="#roadmap-tracker" id="hero-tracker-jump" class="btn btn-ghost">
+            18-Pattern Tracker ↓
+          </a>
         </div>
 
         <!-- INTERACTIVE 4-SERIES ROADMAP PILLS -->
@@ -50,11 +53,45 @@
         <section id="season-drawer" class="season-drawer" hidden></section>
       </header>
 
-      <!-- FEATURED INTERACTIVE 18-PATTERN + PROBLEM TRACKER -->
+      <!-- SEARCH, 1-TAP DM CHIPS & FILTER CONTROLS (ABOVE THE FOLD FOR DM TRAFFIC) -->
+      <section class="controls-bar" id="dm-search">
+        <div class="search-wrap">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Type your Reel DM keyword, day, or topic (e.g. TWOSUM, ANAGRAM)..."
+            aria-label="Search resources"
+          />
+        </div>
+        <div id="dm-quick-chips" class="dm-quick-chips" aria-label="Popular DM Keywords"></div>
+        <div id="filter-tabs" class="filter-tabs" role="tablist">
+          <button class="tab active" data-cat="all">All</button>
+          <button class="tab" data-cat="roadmap">Roadmaps</button>
+          <button class="tab" data-cat="pattern">DSA Patterns</button>
+          <button class="tab" data-cat="code">Code Solutions</button>
+          <button class="tab" data-cat="cheatsheet">Cheat Sheets</button>
+        </div>
+      </section>
+
+      <!-- FEATURE-FLAGGED OFFER SLOT (HIDDEN WHEN OFF IN config.js) -->
+      <section id="vault-slot" class="flag-slot" hidden></section>
+
+      <!-- EPISODE CARDS FEED -->
+      <section id="episodes-feed" class="episodes-feed"></section>
+      <div id="load-more-wrap" class="load-more-wrap" hidden>
+        <button id="load-more-btn" class="btn btn-ghost">Show More Episodes ↓</button>
+      </div>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <p>No matching guides found.</p>
+        <button id="reset-filters-btn" class="btn btn-cyan">Show All Resources</button>
+      </div>
+
+      <!-- INTERACTIVE 18-PATTERN + PROBLEM TRACKER -->
       <section class="featured-card" id="roadmap-tracker">
         <div class="featured-head">
           <div>
-            <span class="badge badge-gold">PINNED • SERIES 1 INTERACTIVE TRACKER</span>
+            <span class="badge badge-gold">SERIES 1 • INTERACTIVE TRACKER</span>
             <h2>18 Core DSA Patterns Roadmap</h2>
             <p class="muted">Click any pattern to expand curated NeetCode / Blind 75 problems. Saved locally in your browser.</p>
           </div>
@@ -105,34 +142,11 @@
         </div>
       </section>
 
-      <!-- SEARCH & FILTER CONTROLS -->
-      <section class="controls-bar">
-        <div class="search-wrap">
-          <input
-            id="search-input"
-            type="search"
-            placeholder="Search by day, topic, or DM keyword (e.g. HASHSET, ROADMAP)..."
-            aria-label="Search resources"
-          />
-        </div>
-        <div id="filter-tabs" class="filter-tabs" role="tablist">
-          <button class="tab active" data-cat="all">All</button>
-          <button class="tab" data-cat="roadmap">Roadmaps</button>
-          <button class="tab" data-cat="pattern">DSA Patterns</button>
-          <button class="tab" data-cat="code">Code Solutions</button>
-          <button class="tab" data-cat="cheatsheet">Cheat Sheets</button>
-        </div>
-      </section>
-
-      <!-- EPISODE CARDS FEED -->
-      <section id="episodes-feed" class="episodes-feed"></section>
-
-      <div id="empty-state" class="empty-state" hidden>
-        <p>No matching guides found.</p>
-        <button id="reset-filters-btn" class="btn btn-cyan">Show All Resources</button>
-      </div>
+      <!-- FEATURE-FLAGGED WAITLIST SLOT (HIDDEN WHEN OFF IN config.js) -->
+      <section id="waitlist-slot" class="flag-slot" hidden></section>
 
       <footer class="footer">
+        <div id="sponsors-slot" class="sponsors-slot" hidden></div>
         <p>© 2026 <span class="cyan">@rajatstacks</span> • Built for Series 1–4</p>
       </footer>
     </main>
@@ -149,6 +163,7 @@
       </div>
     </div>
 
+    <script defer src="./config.js"></script>
     <script defer src="./data.js"></script>
     <script defer src="./app.js"></script>
   </body>

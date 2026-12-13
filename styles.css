@@ -674,11 +674,94 @@ body {
   text-decoration: none;
 }
 
-/* SEARCH & FILTER TABS */
+/* SEARCH, 1-TAP DM QUICK CHIPS & FILTER TABS */
 .controls-bar {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.dm-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.dm-quick-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--slate);
+  margin-right: 2px;
+}
+
+.dm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  min-height: 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(6, 182, 212, 0.35);
+  background: rgba(14, 22, 41, 0.9);
+  color: var(--text);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.dm-chip-day {
+  color: var(--cyan);
+}
+
+.dm-chip:hover {
+  border-color: var(--cyan);
+  background: rgba(6, 182, 212, 0.16);
+}
+
+.dm-chip.active {
+  background: rgba(6, 182, 212, 0.24);
+  border-color: var(--cyan);
+  color: var(--white);
+}
+
+.load-more-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.flag-card {
+  background: rgba(19, 28, 49, 0.92);
+  border: 1.5px solid rgba(245, 158, 11, 0.45);
+  border-radius: 18px;
+  padding: 16px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.flag-card.flag-waitlist {
+  border-color: rgba(6, 182, 212, 0.45);
+}
+
+.flag-card h3 {
+  font-family: "Montserrat", sans-serif;
+  font-size: 1.05rem;
+  margin: 6px 0 4px;
+  color: var(--white);
+}
+
+.sponsors-slot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
 }
 
 #search-input {
@@ -1002,6 +1085,20 @@ body {
 }
 
 @media (max-width: 480px) {
+  .container {
+    padding: 16px 14px 44px;
+    gap: 14px;
+  }
+  .profile-header {
+    gap: 8px;
+  }
+  .avatar-ring {
+    width: 76px;
+    height: 76px;
+  }
+  .bio-copy {
+    font-size: 0.86rem;
+  }
   .progress-widget {
     width: 100%;
   }

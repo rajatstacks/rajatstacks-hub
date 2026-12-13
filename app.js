@@ -1,9 +1,12 @@
-/* global SEASONS, PATTERN_TIERS, EPISODES (loaded from ./data.js) */
+/* global HUB_CONFIG, SEASONS, PATTERN_TIERS, EPISODES (loaded from ./config.js & ./data.js) */
 
 const STORAGE_KEY = 'rajatstacks_tracker_v2';
+const CFG = typeof HUB_CONFIG !== 'undefined' ? HUB_CONFIG : { PAGE_SIZE: 10, DM_QUICK_CHIPS_LIMIT: 5 };
+const PAGE_SIZE = CFG.PAGE_SIZE || 10;
 
 const seasonsStripEl = document.getElementById('seasons-strip');
 const seasonDrawerEl = document.getElementById('season-drawer');
+const heroTrackerJumpEl = document.getElementById('hero-tracker-jump');
 
 const trackerBodyEl = document.getElementById('tracker-body');
 const trackerGridEl = document.getElementById('tracker-grid');
@@ -16,11 +19,18 @@ const exportProgressBtn = document.getElementById('export-progress-btn');
 const importProgressInput = document.getElementById('import-progress-input');
 const resetProgressBtn = document.getElementById('reset-progress-btn');
 
+const dmQuickChipsEl = document.getElementById('dm-quick-chips');
 const feedEl = document.getElementById('episodes-feed');
+const loadMoreWrapEl = document.getElementById('load-more-wrap');
+const loadMoreBtnEl = document.getElementById('load-more-btn');
 const emptyStateEl = document.getElementById('empty-state');
 const searchInputEl = document.getElementById('search-input');
 const resetFiltersBtn = document.getElementById('reset-filters-btn');
 const filterTabs = document.querySelectorAll('#filter-tabs .tab');
+
+const vaultSlotEl = document.getElementById('vault-slot');
+const waitlistSlotEl = document.getElementById('waitlist-slot');
+const sponsorsSlotEl = document.getElementById('sponsors-slot');
 
 const modalEl = document.getElementById('modal');
 const modalImgEl = document.getElementById('modal-img');
@@ -29,9 +39,12 @@ const modalCloseBtn = document.getElementById('modal-close');
 const modalBackdrop = document.querySelector('.modal-backdrop');
 
 let activeCategory = 'all';
+let activeSeries = 'all';
 let searchQuery = '';
+let visibleLimit = PAGE_SIZE;
 let trackerFilter = 'all';
 let activeSeasonId = null;
+let searchDebounceId = null;
 const expandedPatterns = new Set(['arrays-hashing']);
 
 // --- PERSISTENCE (v2 tracks both patterns & individual problems; migrates v1 cleanly) ---
@@ -121,6 +134,69 @@ function renderSeasonDrawer() {
   });
 }
 
+// --- 1-TAP DM KEYWORD QUICK CHIPS ---
+function renderDmQuickChips() {
+  if (!dmQuickChipsEl) return;
+  const limit = CFG.DM_QUICK_CHIPS_LIMIT || 5;
+  const seen = new Set();
+  const chips = [];
+  for (const ep of EPISODES) {
+    if (!ep.dmKeyword || seen.has(ep.dmKeyword)) continue;
+    seen.add(ep.dmKeyword);
+    chips.push({ keyword: ep.dmKeyword, dayNum: ep.dayNum });
+    if (chips.length >= limit) break;
+  }
+
+  dmQuickChipsEl.innerHTML = '';
+  const lbl = document.createElement('span');
+  lbl.className = 'dm-quick-label';
+  lbl.textContent = 'Quick DM:';
+  dmQuickChipsEl.appendChild(lbl);
+
+  const normalizedQuery = searchQuery.trim().toUpperCase();
+  for (const item of chips) {
+    const btn = document.createElement('button');
+    const isSelected = normalizedQuery === item.keyword.toUpperCase();
+    btn.className = `dm-chip ${isSelected ? 'active' : ''}`;
+    btn.type = 'button';
+    btn.innerHTML = `<span class="dm-chip-day">D${item.dayNum}</span><span>${item.keyword}</span>`;
+    btn.addEventListener('click', () => {
+      if (isSelected) {
+        searchQuery = '';
+        searchInputEl.value = '';
+      } else {
+        searchQuery = item.keyword;
+        searchInputEl.value = item.keyword;
+        activeCategory = 'all';
+        activeSeries = 'all';
+        filterTabs.forEach((t) => t.classList.toggle('active', t.dataset.cat === 'all'));
+      }
+      visibleLimit = PAGE_SIZE;
+      renderDmQuickChips();
+      renderEpisodes();
+    });
+    dmQuickChipsEl.appendChild(btn);
+  }
+}
+
+// --- JUMP TO EPISODE CLEANLY (RESETS FILTERS IF HIDDEN) ---
+function jumpToEpisode(epId) {
+  activeCategory = 'all';
+  activeSeries = 'all';
+  searchQuery = '';
+  searchInputEl.value = '';
+  filterTabs.forEach((t) => t.classList.toggle('active', t.dataset.cat === 'all'));
+
+  const idx = EPISODES.findIndex((ep) => ep.id === epId);
+  if (idx >= visibleLimit) {
+    visibleLimit = idx + 1;
+  }
+  renderDmQuickChips();
+  renderEpisodes(epId);
+  const target = document.getElementById(epId);
+  if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
 // --- INTERACTIVE 18-PATTERN + PROBLEM TRACKER ---
 function isPatternMastered(pattern) {
   if (state.patterns.has(pattern.id)) return true;
@@ -133,7 +209,6 @@ function updateProgressUI() {
   trackerPatternsCountEl.textContent = `${masteredCount} / ${totalPatterns}`;
   trackerProblemsCountEl.textContent = `${solvedCount} / ${totalProblems}`;
 
-  // Weighted progress across problems (or patterns if user checks pattern-level boxes)
   const pct = totalProblems > 0
     ? Math.max(
         Math.round((solvedCount / totalProblems) * 100),
@@ -256,10 +331,15 @@ function renderTracker() {
           const ptags = document.createElement('div');
           ptags.className = 'problem-tags';
           if (prob.reelDay) {
+            const epId = `day-${prob.reelDay.split(' ')[1]}`;
             const rtag = document.createElement('a');
             rtag.className = 'reel-tag';
-            rtag.href = `#day-${prob.reelDay.split(' ')[1]}`;
+            rtag.href = `#${epId}`;
             rtag.textContent = prob.reelDay;
+            rtag.addEventListener('click', (e) => {
+              e.preventDefault();
+              jumpToEpisode(epId);
+            });
             ptags.appendChild(rtag);
           }
           const dtag = document.createElement('span');
@@ -293,6 +373,10 @@ function setTrackerOpen(open) {
 toggleTrackerBtn.addEventListener('click', () => {
   setTrackerOpen(trackerBodyEl.hidden);
 });
+
+if (heroTrackerJumpEl) {
+  heroTrackerJumpEl.addEventListener('click', () => setTrackerOpen(true));
+}
 
 trackerFilterBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -341,10 +425,12 @@ resetProgressBtn.addEventListener('click', () => {
   renderTracker();
 });
 
-// --- EPISODES FEED ---
+// --- EPISODES FEED (WITH PAGINATION) ---
 function renderEpisodes(highlightId = null) {
   const q = searchQuery.trim().toLowerCase();
   const filtered = EPISODES.filter((ep) => {
+    const seriesMatch = activeSeries === 'all' || (ep.series || 's1') === activeSeries;
+    if (!seriesMatch) return false;
     const catMatch = activeCategory === 'all' || ep.categories.includes(activeCategory);
     if (!catMatch) return false;
     if (!q) return true;
@@ -354,10 +440,21 @@ function renderEpisodes(highlightId = null) {
     return haystack.includes(q);
   });
 
+  const isSearching = Boolean(q);
+  const displayed = isSearching ? filtered : filtered.slice(0, visibleLimit);
+
   feedEl.innerHTML = '';
   emptyStateEl.hidden = filtered.length > 0;
 
-  for (const ep of filtered) {
+  if (loadMoreWrapEl) {
+    const remaining = filtered.length - displayed.length;
+    loadMoreWrapEl.hidden = remaining <= 0;
+    if (remaining > 0) {
+      loadMoreBtnEl.textContent = `Show More Episodes (${remaining} remaining) ↓`;
+    }
+  }
+
+  for (const ep of displayed) {
     const card = document.createElement('article');
     card.className = `episode-card ${highlightId === ep.id ? 'highlight-pulse' : ''}`;
     card.id = ep.id;
@@ -516,8 +613,65 @@ function renderEpisodes(highlightId = null) {
       actions.appendChild(ghLink);
     }
 
+    if (ep.reelUrl) {
+      const reelLink = document.createElement('a');
+      reelLink.className = 'btn btn-cyan';
+      reelLink.href = ep.reelUrl;
+      reelLink.target = '_blank';
+      reelLink.rel = 'noopener noreferrer';
+      reelLink.textContent = 'Watch Reel ↗';
+      actions.appendChild(reelLink);
+    }
+
     card.appendChild(actions);
     feedEl.appendChild(card);
+  }
+}
+
+// --- FEATURE-FLAGGED SLOTS & ANALYTICS (PHASE 2 READY, OFF BY DEFAULT) ---
+function renderFeatureFlags() {
+  if (CFG.ENABLE_VAULT_OFFER && CFG.VAULT_OFFER?.url && vaultSlotEl) {
+    vaultSlotEl.hidden = false;
+    vaultSlotEl.innerHTML = `
+      <div class="flag-card flag-vault">
+        <div>
+          <span class="badge badge-gold">${CFG.VAULT_OFFER.badge}</span>
+          <h3>${CFG.VAULT_OFFER.title}</h3>
+          <p class="muted">${CFG.VAULT_OFFER.subtitle}</p>
+        </div>
+        <a href="${CFG.VAULT_OFFER.url}" target="_blank" rel="noopener noreferrer" class="btn btn-gold">${CFG.VAULT_OFFER.ctaText}</a>
+      </div>
+    `;
+  }
+
+  if (CFG.ENABLE_WAITLIST && CFG.WAITLIST?.url && waitlistSlotEl) {
+    waitlistSlotEl.hidden = false;
+    waitlistSlotEl.innerHTML = `
+      <div class="flag-card flag-waitlist">
+        <div>
+          <span class="badge badge-cyan">${CFG.WAITLIST.badge}</span>
+          <h3>${CFG.WAITLIST.title}</h3>
+          <p class="muted">${CFG.WAITLIST.subtitle}</p>
+        </div>
+        <a href="${CFG.WAITLIST.url}" target="_blank" rel="noopener noreferrer" class="btn btn-cyan">${CFG.WAITLIST.ctaText}</a>
+      </div>
+    `;
+  }
+
+  if (CFG.ENABLE_SPONSORS && CFG.SPONSORS?.url && sponsorsSlotEl) {
+    sponsorsSlotEl.hidden = false;
+    sponsorsSlotEl.innerHTML = `
+      <span>${CFG.SPONSORS.label}</span>
+      <a href="${CFG.SPONSORS.url}" target="_blank" rel="noopener noreferrer" class="link-mono">${CFG.SPONSORS.ctaText}</a>
+    `;
+  }
+
+  if (CFG.CLOUDFLARE_ANALYTICS_TOKEN) {
+    const s = document.createElement('script');
+    s.defer = true;
+    s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    s.dataset.cfBeacon = JSON.stringify({ token: CFG.CLOUDFLARE_ANALYTICS_TOKEN });
+    document.head.appendChild(s);
   }
 }
 
@@ -539,10 +693,11 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !modalEl.hidden) closeModal();
 });
 
-// --- FILTER / SEARCH / DEEP LINKING (?q=HASHSET, ?day=01, #tracker) ---
+// --- FILTER / SEARCH / DEEP LINKING (?q=HASHSET, ?day=01, ?series=s1, #tracker) ---
 filterTabs.forEach((tab) => {
   tab.addEventListener('click', () => {
     activeCategory = tab.dataset.cat;
+    visibleLimit = PAGE_SIZE;
     filterTabs.forEach((t) => t.classList.toggle('active', t === tab));
     renderEpisodes();
   });
@@ -550,22 +705,41 @@ filterTabs.forEach((tab) => {
 
 searchInputEl.addEventListener('input', (e) => {
   searchQuery = e.target.value;
-  renderEpisodes();
+  clearTimeout(searchDebounceId);
+  searchDebounceId = setTimeout(() => {
+    visibleLimit = PAGE_SIZE;
+    renderDmQuickChips();
+    renderEpisodes();
+  }, 120);
 });
+
+if (loadMoreBtnEl) {
+  loadMoreBtnEl.addEventListener('click', () => {
+    visibleLimit += PAGE_SIZE;
+    renderEpisodes();
+  });
+}
 
 resetFiltersBtn.addEventListener('click', () => {
   activeCategory = 'all';
+  activeSeries = 'all';
   searchQuery = '';
   searchInputEl.value = '';
+  visibleLimit = PAGE_SIZE;
   filterTabs.forEach((t) => t.classList.toggle('active', t.dataset.cat === 'all'));
+  renderDmQuickChips();
   renderEpisodes();
 });
 
 const params = new URLSearchParams(window.location.search);
 const initialQ = params.get('q');
 const initialDay = params.get('day');
+const initialSeries = params.get('series');
 let highlightId = null;
 
+if (initialSeries) {
+  activeSeries = initialSeries.toLowerCase();
+}
 if (initialQ) {
   searchQuery = initialQ;
   searchInputEl.value = initialQ;
@@ -573,14 +747,18 @@ if (initialQ) {
 if (initialDay) {
   const norm = initialDay.startsWith('day-') ? initialDay : `day-${initialDay.padStart(2, '0')}`;
   highlightId = norm;
+  const idx = EPISODES.findIndex((ep) => ep.id === norm);
+  if (idx >= visibleLimit) visibleLimit = idx + 1;
 }
 
 renderSeasons();
 renderSeasonDrawer();
+renderDmQuickChips();
 renderTracker();
 renderEpisodes(highlightId);
+renderFeatureFlags();
 
-if (window.location.hash === '#tracker') {
+if (window.location.hash === '#tracker' || window.location.hash === '#roadmap-tracker') {
   setTrackerOpen(true);
 }
 if (highlightId) {

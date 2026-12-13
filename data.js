@@ -303,10 +303,12 @@ const PATTERN_TIERS = [
 const EPISODES = [
   {
     id: 'day-03',
+    series: 's1',
     dayNum: '03',
     dayLabel: 'DAY 03 / 60',
     badgeTone: 'cyan',
     dmKeyword: 'TWOSUM',
+    reelUrl: '',
     categories: ['pattern', 'code', 'cheatsheet'],
     title: 'Two Sum — Missing Partner HashMap',
     summary:
@@ -364,10 +366,12 @@ const EPISODES = [
   },
   {
     id: 'day-02',
+    series: 's1',
     dayNum: '02',
     dayLabel: 'DAY 02 / 60',
     badgeTone: 'cyan',
     dmKeyword: 'ANAGRAM',
+    reelUrl: '',
     categories: ['pattern', 'code', 'cheatsheet'],
     title: 'Valid Anagram — 26-Slot Frequency Array',
     summary:
@@ -431,10 +435,12 @@ const EPISODES = [
   },
   {
     id: 'day-01',
+    series: 's1',
     dayNum: '01',
     dayLabel: 'DAY 01 / 60',
     badgeTone: 'cyan',
     dmKeyword: 'HASHSET',
+    reelUrl: '',
     categories: ['pattern', 'code', 'cheatsheet'],
     title: 'Contains Duplicate — HashSet Pattern',
     summary:
@@ -484,10 +490,12 @@ const EPISODES = [
   },
   {
     id: 'day-00',
+    series: 's1',
     dayNum: '00',
     dayLabel: 'DAY 00 / 60',
     badgeTone: 'gold',
     dmKeyword: 'ROADMAP',
+    reelUrl: '',
     categories: ['roadmap', 'cheatsheet'],
     title: '18 Core DSA Patterns — Complete 60-Day Order',
     summary:
@@ -500,5 +508,5 @@ const EPISODES = [
     practiceLinks: [{ label: 'Open Interactive 18-Pattern Tracker ↑', url: '#roadmap-tracker' }],
     code: null,
   },
-  // ADD DAY 02 HERE: copy the day-01 object above and update id, dayNum, dayLabel, dmKeyword, title, and code!
+  // ADD NEXT EPISODE HERE: copy day-03 object above and update id, series, dayNum, dayLabel, dmKeyword, reelUrl, title, and code!
 ];
