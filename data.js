@@ -9,7 +9,7 @@ const SEASONS = [
     summary:
       'Covers all 18 core coding interview patterns using the NeetCode / Blind 75 core. Tight, visual, zero filler.',
     topics: [
-      'Arrays & Hashing (Day 01 Live)',
+      'Arrays & Hashing (Day 02 Live)',
       'Two Pointers & Sliding Window',
       'Stack & Binary Search',
       'Linked Lists, Trees & Tries',
@@ -93,6 +93,7 @@ const PATTERN_TIERS = [
             title: '242. Valid Anagram',
             difficulty: 'Easy',
             url: 'https://leetcode.com/problems/valid-anagram/',
+            reelDay: 'DAY 02',
           },
           {
             id: 'lc-1',
@@ -299,6 +300,73 @@ const PATTERN_TIERS = [
  * Duplicate an object below at the top of EPISODES whenever you post a new Reel!
  */
 const EPISODES = [
+  {
+    id: 'day-02',
+    dayNum: '02',
+    dayLabel: 'DAY 02 / 60',
+    badgeTone: 'cyan',
+    dmKeyword: 'ANAGRAM',
+    categories: ['pattern', 'code', 'cheatsheet'],
+    title: 'Valid Anagram — 26-Slot Frequency Array',
+    summary:
+      'Skip O(n log n) sorting. Forget order and count a–z frequencies on a 26-slot board: +1 for string 1, -1 for string 2, all zeros = exact anagram.',
+    badComplexity: 'O(n log n) Sorting',
+    goodComplexity: 'O(n) Time | O(1) Space',
+    patternQuestion: '"Same characters rearranged?" → Use a 26-slot Frequency Array.',
+    githubUrl: 'https://github.com/rajatstacks/s1-dsa-patterns/tree/main/day-02-valid-anagram',
+    cheatSheetImg: './assets/day02_cover.png',
+    practiceLinks: [
+      { label: '242. Valid Anagram', url: 'https://leetcode.com/problems/valid-anagram/' },
+      { label: '49. Group Anagrams', url: 'https://leetcode.com/problems/group-anagrams/' },
+      { label: '1. Two Sum', url: 'https://leetcode.com/problems/two-sum/' },
+    ],
+    code: {
+      Python: `def isAnagram(s: str, t: str) -> bool:
+    if len(s) != len(t):
+        return False
+    count = [0] * 26
+    for i in range(len(s)):
+        count[ord(s[i]) - 97] += 1
+        count[ord(t[i]) - 97] -= 1
+    return all(c == 0 for c in count)`,
+      'C++': `bool isAnagram(string s, string t) {
+    if (s.size() != t.size()) return false;
+    array<int, 26> count{};
+    for (size_t i = 0; i < s.size(); ++i) {
+        count[s[i] - 'a']++;
+        count[t[i] - 'a']--;
+    }
+    for (int c : count) {
+        if (c != 0) return false;
+    }
+    return true;
+}`,
+      Java: `public boolean isAnagram(String s, String t) {
+    if (s.length() != t.length()) return false;
+    int[] count = new int[26];
+    for (int i = 0; i < s.length(); i++) {
+        count[s.charAt(i) - 'a']++;
+        count[t.charAt(i) - 'a']--;
+    }
+    for (int c : count) {
+        if (c != 0) return false;
+    }
+    return true;
+}`,
+      JavaScript: `function isAnagram(s, t) {
+  if (s.length !== t.length) return false;
+  const count = new Int32Array(26);
+  for (let i = 0; i < s.length; i++) {
+    count[s.charCodeAt(i) - 97]++;
+    count[t.charCodeAt(i) - 97]--;
+  }
+  for (let i = 0; i < 26; i++) {
+    if (count[i] !== 0) return false;
+  }
+  return true;
+}`,
+    },
+  },
   {
     id: 'day-01',
     dayNum: '01',
