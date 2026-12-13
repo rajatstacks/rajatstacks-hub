@@ -9,7 +9,7 @@ const SEASONS = [
     summary:
       'Covers all 18 core coding interview patterns using the NeetCode / Blind 75 core. Tight, visual, zero filler.',
     topics: [
-      'Arrays & Hashing (Day 02 Live)',
+      'Arrays & Hashing (Day 03 Live)',
       'Two Pointers & Sliding Window',
       'Stack & Binary Search',
       'Linked Lists, Trees & Tries',
@@ -100,6 +100,7 @@ const PATTERN_TIERS = [
             title: '1. Two Sum',
             difficulty: 'Easy',
             url: 'https://leetcode.com/problems/two-sum/',
+            reelDay: 'DAY 03',
           },
           {
             id: 'lc-49',
@@ -300,6 +301,67 @@ const PATTERN_TIERS = [
  * Duplicate an object below at the top of EPISODES whenever you post a new Reel!
  */
 const EPISODES = [
+  {
+    id: 'day-03',
+    dayNum: '03',
+    dayLabel: 'DAY 03 / 60',
+    badgeTone: 'cyan',
+    dmKeyword: 'TWOSUM',
+    categories: ['pattern', 'code', 'cheatsheet'],
+    title: 'Two Sum — Missing Partner HashMap',
+    summary:
+      'Stop running O(n²) nested loops. Flip the question to "Who is my missing partner?" and store { value: index } in a HashMap locker for an O(1) instant hit.',
+    badComplexity: 'O(n²) Brute Force (TLE)',
+    goodComplexity: 'O(n) Time | O(n) Space',
+    patternQuestion: '"Do I need a missing target partner?" → Reach for a HashMap.',
+    githubUrl: 'https://github.com/rajatstacks/s1-dsa-patterns/tree/main/day-03-two-sum',
+    cheatSheetImg: './assets/day03_cover.png',
+    solveProblem: { label: '1. Two Sum', url: 'https://leetcode.com/problems/two-sum/' },
+    practiceLinks: [
+      { label: '217. Contains Duplicate', url: 'https://leetcode.com/problems/contains-duplicate/' },
+      { label: '242. Valid Anagram', url: 'https://leetcode.com/problems/valid-anagram/' },
+      { label: '49. Group Anagrams', url: 'https://leetcode.com/problems/group-anagrams/' },
+    ],
+    code: {
+      Python: `def twoSum(nums: list[int], target: int) -> list[int]:
+    seen = {}  # value -> index
+    for i, num in enumerate(nums):
+        diff = target - num
+        if diff in seen:
+            return [seen[diff], i]
+        seen[num] = i
+    return []`,
+      'C++': `vector<int> twoSum(vector<int>& nums, int target) {
+    unordered_map<int, int> seen;
+    for (int i = 0; i < (int)nums.size(); ++i) {
+        int diff = target - nums[i];
+        if (seen.count(diff)) return {seen[diff], i};
+        seen[nums[i]] = i;
+    }
+    return {};
+}`,
+      Java: `public int[] twoSum(int[] nums, int target) {
+    Map<Integer, Integer> seen = new HashMap<>();
+    for (int i = 0; i < nums.length; i++) {
+        int diff = target - nums[i];
+        if (seen.containsKey(diff)) {
+            return new int[] { seen.get(diff), i };
+        }
+        seen.put(nums[i], i);
+    }
+    return new int[] {};
+}`,
+      JavaScript: `function twoSum(nums, target) {
+  const seen = new Map();
+  for (let i = 0; i < nums.length; i++) {
+    const diff = target - nums[i];
+    if (seen.has(diff)) return [seen.get(diff), i];
+    seen.set(nums[i], i);
+  }
+  return [];
+}`,
+    },
+  },
   {
     id: 'day-02',
     dayNum: '02',
