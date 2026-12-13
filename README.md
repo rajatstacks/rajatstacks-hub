@@ -1,20 +1,32 @@
 # `@rajatstacks` — Visual CS & AI Resource Hub
 
-Zero-build static Link-in-Bio Resource Hub & Interactive 18-Pattern DSA Tracker for `@rajatstacks`.
+> **Live Website:** **[rajatstacks-hub.pages.dev](https://rajatstacks-hub.pages.dev)**  
+> **Code Solutions Repo:** [`rajatstacks/s1-dsa-patterns`](https://github.com/rajatstacks/s1-dsa-patterns)  
+> **Instagram:** [`@rajatstacks`](https://instagram.com/rajatstacks)
 
-## Quick Deploy (Pick Either — Both Free)
+Free visual cheat sheets, multi-language code solutions (**Python, C++, Java, JavaScript**), and an interactive **18-Pattern DSA Tracker** from my 60-second 3D stickman Reels—zero fluff.
 
-### Option A: Cloudflare Pages (Recommended — Zero Git Needed)
-1. Sign up / log into `dash.cloudflare.com` → **Workers & Pages** → **Create** → **Pages** → **Upload assets**.
-2. Name the project `rajatstacks-hub` (gives you `https://rajatstacks-hub.pages.dev`).
-3. Drag and drop this entire `rajatstacks-hub/` folder and click **Deploy site**.
+---
 
-### Option B: GitHub Pages
-1. Create a public repo named `rajatstacks-hub` under `github.com/rajatstacks`.
-2. Upload the contents of `rajatstacks-hub/` (`index.html`, `styles.css`, `app.js`, `data.js`, `assets/`).
-3. Go to **Settings → Pages → Deploy from a branch (`main` / `/root`)**.
+## What’s Inside
 
-## DM Automation Deep Links
-- **Roadmap Reel (`ROADMAP`):** `https://<your-site>/?q=ROADMAP`
-- **Day 1 Reel (`HASHSET`):** `https://<your-site>/?q=HASHSET`
-- **Direct Tracker:** `https://<your-site>/#tracker`
+- **Interactive 18-Pattern & Problem Tracker:** Track your progress across Levels 1–3 (`18` core patterns + curated NeetCode / Blind 75 problems), saved locally in your browser with JSON export/import backup.
+- **Episode Resource Cards:** Quick complexity upgrades (`Brute Force → Optimal`), pattern triggers, 4-language copy-ready solutions, high-res cheat sheets, and direct LeetCode practice links.
+- **4-Series Roadmap:**
+  1. **Series 1:** DSA Patterns *(60 Reels — Live Now)*
+  2. **Series 2:** System Design in 60s *(30 Reels)*
+  3. **Series 3:** Databases & Backends *(20 Reels)*
+  4. **Series 4:** Production AI Engineering *(25 Reels)*
+
+---
+
+## Direct Episode Links
+
+- **Interactive 18-Pattern Tracker:** [rajatstacks-hub.pages.dev/#roadmap-tracker](https://rajatstacks-hub.pages.dev/#roadmap-tracker)
+- **Day 00 — 18 Core Patterns Roadmap (`ROADMAP`):** [rajatstacks-hub.pages.dev/?q=ROADMAP](https://rajatstacks-hub.pages.dev/?q=ROADMAP)
+- **Day 01 — Contains Duplicate (`HASHSET`):** [rajatstacks-hub.pages.dev/?q=HASHSET](https://rajatstacks-hub.pages.dev/?q=HASHSET)
+- **Day 02 — Valid Anagram (`ANAGRAM`):** [rajatstacks-hub.pages.dev/?q=ANAGRAM](https://rajatstacks-hub.pages.dev/?q=ANAGRAM)
+
+---
+
+Follow [`@rajatstacks`](https://instagram.com/rajatstacks) on Instagram for daily 60-second visual breakdowns!
