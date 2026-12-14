@@ -308,7 +308,7 @@ const EPISODES = [
     dayLabel: 'DAY 03 / 60',
     badgeTone: 'cyan',
     dmKeyword: 'TWOSUM',
-    reelUrl: '',
+    reelUrl: 'https://www.instagram.com/reel/Dg8Av_OTrNM/',
     categories: ['pattern', 'code', 'cheatsheet'],
     title: 'Two Sum — Missing Partner HashMap',
     summary:
