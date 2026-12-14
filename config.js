@@ -6,7 +6,7 @@
 const HUB_CONFIG = {
   PAGE_SIZE: 10,
   DM_QUICK_CHIPS_LIMIT: 5,
-  NEXT_UP_LABEL: 'Next: Day 04 — Group Anagrams',
+  NEXT_UP_LABEL: 'Next: Day 05 — Top K Frequent Elements',
   SUGGEST_TOPIC_URL: '', // Optional: paste Tally / Google Form URL anytime
 
   // Phase 2 Analytics: Paste your Cloudflare Web Analytics token when ready (free)

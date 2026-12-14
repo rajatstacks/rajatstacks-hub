@@ -9,7 +9,7 @@ const SEASONS = [
     summary:
       'Covers all 18 core coding interview patterns using the NeetCode / Blind 75 core. Tight, visual, zero filler.',
     topics: [
-      'Arrays & Hashing (Day 03 Live)',
+      'Arrays & Hashing (Day 04 Live)',
       'Two Pointers & Sliding Window',
       'Stack & Binary Search',
       'Linked Lists, Trees & Tries',
@@ -107,6 +107,7 @@ const PATTERN_TIERS = [
             title: '49. Group Anagrams',
             difficulty: 'Medium',
             url: 'https://leetcode.com/problems/group-anagrams/',
+            reelDay: 'DAY 04',
           },
         ],
       },
@@ -301,6 +302,78 @@ const PATTERN_TIERS = [
  * Duplicate an object below at the top of EPISODES whenever you post a new Reel!
  */
 const EPISODES = [
+  {
+    id: 'day-04',
+    series: 's1',
+    dayNum: '04',
+    dayLabel: 'DAY 04 / 60',
+    badgeTone: 'cyan',
+    dmKeyword: 'GROUPANA',
+    reelUrl: '',
+    categories: ['pattern', 'code', 'cheatsheet'],
+    title: 'Group Anagrams — 26-Slot Fingerprint',
+    summary:
+      'Stop sorting every string in O(m·n log n). Scan a–z letter frequencies into a 26-slot tuple key and route matching anagrams into HashMap buckets in O(m·n).',
+    badComplexity: 'O(m·n log n) Sort Each',
+    goodComplexity: 'O(m·n) Time | Tuple Key',
+    patternQuestion: '"Common fingerprint to group anagrams?" → Reach for tuple(count) HashMap.',
+    githubUrl: 'https://github.com/rajatstacks/s1-dsa-patterns/tree/main/day-04-group-anagrams',
+    cheatSheetImg: './assets/day04_cover.png',
+    solveProblem: { label: '49. Group Anagrams', url: 'https://leetcode.com/problems/group-anagrams/' },
+    practiceLinks: [
+      { label: '242. Valid Anagram', url: 'https://leetcode.com/problems/valid-anagram/' },
+      { label: '1. Two Sum', url: 'https://leetcode.com/problems/two-sum/' },
+      { label: '347. Top K Frequent Elements', url: 'https://leetcode.com/problems/top-k-frequent-elements/' },
+    ],
+    code: {
+      Python: `from collections import defaultdict
+
+def groupAnagrams(strs: list[str]) -> list[list[str]]:
+    res = defaultdict(list)
+    for s in strs:
+        count = [0] * 26
+        for c in s:
+            count[ord(c) - 97] += 1
+        res[tuple(count)].append(s)
+    return list(res.values())`,
+      'C++': `vector<vector<string>> groupAnagrams(vector<string>& strs) {
+    unordered_map<string, vector<string>> res;
+    for (const string& s : strs) {
+        array<int, 26> count{};
+        for (char c : s) count[c - 'a']++;
+        string key;
+        for (int f : count) key += to_string(f) + '#';
+        res[key].push_back(s);
+    }
+    vector<vector<string>> ans;
+    for (auto& [_, g] : res) ans.push_back(move(g));
+    return ans;
+}`,
+      Java: `public List<List<String>> groupAnagrams(String[] strs) {
+    Map<String, List<String>> res = new HashMap<>();
+    for (String s : strs) {
+        int[] count = new int[26];
+        for (char c : s.toCharArray()) count[c - 'a']++;
+        String key = Arrays.toString(count);
+        res.computeIfAbsent(key, k -> new ArrayList<>()).add(s);
+    }
+    return new ArrayList<>(res.values());
+}`,
+      JavaScript: `function groupAnagrams(strs) {
+  const res = new Map();
+  for (const s of strs) {
+    const count = new Array(26).fill(0);
+    for (let i = 0; i < s.length; i++) {
+      count[s.charCodeAt(i) - 97]++;
+    }
+    const key = count.join('#');
+    if (!res.has(key)) res.set(key, []);
+    res.get(key).push(s);
+  }
+  return Array.from(res.values());
+}`,
+    },
+  },
   {
     id: 'day-03',
     series: 's1',
