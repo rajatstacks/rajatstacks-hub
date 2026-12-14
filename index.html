@@ -43,9 +43,6 @@
           <a href="https://github.com/rajatstacks/s1-dsa-patterns" target="_blank" rel="noopener noreferrer" class="btn btn-emerald">
             GitHub s1-dsa-patterns
           </a>
-          <a href="#roadmap-tracker" id="hero-tracker-jump" class="btn btn-ghost">
-            18-Pattern Tracker ↓
-          </a>
         </div>
 
         <!-- INTERACTIVE 4-SERIES ROADMAP PILLS -->
@@ -53,7 +50,68 @@
         <section id="season-drawer" class="season-drawer" hidden></section>
       </header>
 
-      <!-- SEARCH, 1-TAP DM CHIPS & FILTER CONTROLS (ABOVE THE FOLD FOR DM TRAFFIC) -->
+      <!-- INTERACTIVE 18-PATTERN + PROBLEM TRACKER -->
+      <section class="featured-card" id="roadmap-tracker">
+        <div class="featured-head">
+          <div>
+            <div class="featured-badges-row">
+              <span class="badge badge-gold">PINNED • SERIES 1 TRACKER</span>
+              <span id="next-up-pill" class="badge badge-cyan" hidden></span>
+            </div>
+            <h2>18 Core DSA Patterns Roadmap</h2>
+            <p class="muted">Click any pattern to expand curated NeetCode / Blind 75 problems. Saved locally in your browser.</p>
+          </div>
+          <div class="progress-widget">
+            <div class="progress-metrics">
+              <div class="metric-row">
+                <span class="muted">Patterns</span>
+                <span id="tracker-patterns-count" class="mono cyan">0 / 18</span>
+              </div>
+              <div class="metric-row">
+                <span class="muted">Problems</span>
+                <span id="tracker-problems-count" class="mono emerald">0 / 56</span>
+              </div>
+            </div>
+            <div class="progress-bar">
+              <div id="tracker-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tracker-toggle-row">
+          <button id="toggle-tracker-btn" class="btn btn-ghost">Show Interactive 18-Pattern Checklist ▾</button>
+          <button id="pick-random-btn" class="btn btn-cyan btn-sm" type="button">🎲 Pick 1 Unsolved</button>
+          <a
+            href="https://github.com/rajatstacks/s1-dsa-patterns/tree/main/day-00-roadmap"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="link-mono"
+          >
+            Open on GitHub →
+          </a>
+        </div>
+
+        <div id="random-pick-box" class="random-pick-box" hidden></div>
+
+        <div id="tracker-body" class="tracker-body" hidden>
+          <div class="tracker-toolbar">
+            <div id="tracker-filters" class="tracker-filters">
+              <button class="filter-chip active" data-filter="all">All</button>
+              <button class="filter-chip" data-filter="todo">To Do</button>
+              <button class="filter-chip" data-filter="mastered">Mastered</button>
+            </div>
+            <div class="tracker-io">
+              <button id="export-progress-btn" class="io-btn">Export JSON</button>
+              <label class="io-btn" for="import-progress-input">Import JSON</label>
+              <input id="import-progress-input" type="file" accept="application/json" hidden />
+              <button id="reset-progress-btn" class="io-btn io-danger">Reset</button>
+            </div>
+          </div>
+          <div id="tracker-grid" class="tracker-grid"></div>
+        </div>
+      </section>
+
+      <!-- SEARCH, 1-TAP DM CHIPS, PATTERN FINDER & FILTER CONTROLS -->
       <section class="controls-bar" id="dm-search">
         <div class="search-wrap">
           <input
@@ -64,6 +122,13 @@
           />
         </div>
         <div id="dm-quick-chips" class="dm-quick-chips" aria-label="Popular DM Keywords"></div>
+        <div class="finder-toggle-wrap">
+          <button id="toggle-finder-btn" class="finder-toggle-btn" type="button" aria-expanded="false">
+            <span>🧠 Stuck on a problem? Find the Right Pattern (5s Guide)</span>
+            <span id="finder-caret">▾</span>
+          </button>
+          <div id="pattern-finder-panel" class="pattern-finder-panel" hidden></div>
+        </div>
         <div id="filter-tabs" class="filter-tabs" role="tablist">
           <button class="tab active" data-cat="all">All</button>
           <button class="tab" data-cat="roadmap">Roadmaps</button>
@@ -87,66 +152,22 @@
         <button id="reset-filters-btn" class="btn btn-cyan">Show All Resources</button>
       </div>
 
-      <!-- INTERACTIVE 18-PATTERN + PROBLEM TRACKER -->
-      <section class="featured-card" id="roadmap-tracker">
-        <div class="featured-head">
-          <div>
-            <span class="badge badge-gold">SERIES 1 • INTERACTIVE TRACKER</span>
-            <h2>18 Core DSA Patterns Roadmap</h2>
-            <p class="muted">Click any pattern to expand curated NeetCode / Blind 75 problems. Saved locally in your browser.</p>
-          </div>
-          <div class="progress-widget">
-            <div class="progress-metrics">
-              <div class="metric-row">
-                <span class="muted">Patterns</span>
-                <span id="tracker-patterns-count" class="mono cyan">0 / 18</span>
-              </div>
-              <div class="metric-row">
-                <span class="muted">Problems</span>
-                <span id="tracker-problems-count" class="mono emerald">0 / 56</span>
-              </div>
-            </div>
-            <div class="progress-bar">
-              <div id="tracker-fill" class="progress-fill" style="width: 0%"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="tracker-toggle-row">
-          <button id="toggle-tracker-btn" class="btn btn-ghost">Show Interactive 18-Pattern Checklist ▾</button>
-          <a
-            href="https://github.com/rajatstacks/s1-dsa-patterns/tree/main/day-00-roadmap"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="link-mono"
-          >
-            Open on GitHub →
-          </a>
-        </div>
-
-        <div id="tracker-body" class="tracker-body" hidden>
-          <div class="tracker-toolbar">
-            <div id="tracker-filters" class="tracker-filters">
-              <button class="filter-chip active" data-filter="all">All</button>
-              <button class="filter-chip" data-filter="todo">To Do</button>
-              <button class="filter-chip" data-filter="mastered">Mastered</button>
-            </div>
-            <div class="tracker-io">
-              <button id="export-progress-btn" class="io-btn">Export JSON</button>
-              <label class="io-btn" for="import-progress-input">Import JSON</label>
-              <input id="import-progress-input" type="file" accept="application/json" hidden />
-              <button id="reset-progress-btn" class="io-btn io-danger">Reset</button>
-            </div>
-          </div>
-          <div id="tracker-grid" class="tracker-grid"></div>
-        </div>
-      </section>
-
       <!-- FEATURE-FLAGGED WAITLIST SLOT (HIDDEN WHEN OFF IN config.js) -->
       <section id="waitlist-slot" class="flag-slot" hidden></section>
 
       <footer class="footer">
         <div id="sponsors-slot" class="sponsors-slot" hidden></div>
+        <div class="trust-strip">
+          <span class="trust-pill">Zero Login</span>
+          <span class="trust-pill">Zero Ads</span>
+          <span class="trust-pill">Progress Saved Locally</span>
+        </div>
+        <p class="suggest-row">
+          Stuck on a LeetCode problem or System Design topic?
+          <a id="suggest-topic-link" href="https://instagram.com/rajatstacks" target="_blank" rel="noopener noreferrer" class="link-mono">
+            Suggest Next Breakdown →
+          </a>
+        </p>
         <p>© 2026 <span class="cyan">@rajatstacks</span> • Built for Series 1–4</p>
       </footer>
     </main>

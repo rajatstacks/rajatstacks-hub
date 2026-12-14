@@ -371,7 +371,7 @@ const EPISODES = [
     dayLabel: 'DAY 02 / 60',
     badgeTone: 'cyan',
     dmKeyword: 'ANAGRAM',
-    reelUrl: '',
+    reelUrl: 'https://www.instagram.com/p/Dg5FftuTVOc/',
     categories: ['pattern', 'code', 'cheatsheet'],
     title: 'Valid Anagram — 26-Slot Frequency Array',
     summary:
@@ -440,7 +440,7 @@ const EPISODES = [
     dayLabel: 'DAY 01 / 60',
     badgeTone: 'cyan',
     dmKeyword: 'HASHSET',
-    reelUrl: '',
+    reelUrl: 'https://www.instagram.com/p/Dg2iUVnT3j6/',
     categories: ['pattern', 'code', 'cheatsheet'],
     title: 'Contains Duplicate — HashSet Pattern',
     summary:
@@ -495,7 +495,7 @@ const EPISODES = [
     dayLabel: 'DAY 00 / 60',
     badgeTone: 'gold',
     dmKeyword: 'ROADMAP',
-    reelUrl: '',
+    reelUrl: 'https://www.instagram.com/p/Dg0BUD9Tr3N/',
     categories: ['roadmap', 'cheatsheet'],
     title: '18 Core DSA Patterns — Complete 60-Day Order',
     summary:

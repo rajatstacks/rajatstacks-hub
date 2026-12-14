@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const errors = [];
 const warnings = [];
+let episodes = [];
 
 function checkExists(rel) {
   const full = path.join(ROOT, rel);
@@ -52,7 +53,7 @@ if (errors.length === 0) {
     errors.push(`data.js runtime/syntax error: ${err.message}`);
   }
 
-  const episodes = sandbox.EPISODES || [];
+  episodes = sandbox.EPISODES || [];
   const tiers = sandbox.PATTERN_TIERS || [];
   const seasons = sandbox.SEASONS || [];
   const validSeries = new Set(seasons.map((s) => s.id));
@@ -117,4 +118,16 @@ if (errors.length > 0) {
   errors.forEach((e) => console.error(`  x ${e}`));
   process.exit(1);
 }
+
+const maxDay = Math.max(0, ...episodes.map((e) => Number(e.dayNum || 0)));
+if (maxDay >= 55) {
+  console.log(`PHASE 3 REMINDER (Day ${maxDay}): Series 1 wrapping soon — time to split data.js per season before S2 launches.`);
+} else if (maxDay >= 30) {
+  console.log(`PHASE 2b MILESTONE (Day ${maxDay}): Halfway mark reached! Ready to enable Vault / Sponsors flags in config.js if traction looks good.`);
+} else if (maxDay >= 21) {
+  console.log(`PHASE 2a MILESTONE (Day ${maxDay}): Level 1 complete window — safe to turn on Analytics + optional Free Waitlist in config.js.`);
+} else {
+  console.log(`PHASE 1 GROWTH MODE (Day ${String(maxDay).padStart(2, '0')} / 20): Keep 100% free utility & zero monetization.`);
+}
+
 console.log('PASSED: rajatstacks-hub is clean and ready to deploy.');

@@ -6,7 +6,8 @@ const PAGE_SIZE = CFG.PAGE_SIZE || 10;
 
 const seasonsStripEl = document.getElementById('seasons-strip');
 const seasonDrawerEl = document.getElementById('season-drawer');
-const heroTrackerJumpEl = document.getElementById('hero-tracker-jump');
+const nextUpPillEl = document.getElementById('next-up-pill');
+const suggestTopicLinkEl = document.getElementById('suggest-topic-link');
 
 const trackerBodyEl = document.getElementById('tracker-body');
 const trackerGridEl = document.getElementById('tracker-grid');
@@ -14,12 +15,17 @@ const trackerPatternsCountEl = document.getElementById('tracker-patterns-count')
 const trackerProblemsCountEl = document.getElementById('tracker-problems-count');
 const trackerFillEl = document.getElementById('tracker-fill');
 const toggleTrackerBtn = document.getElementById('toggle-tracker-btn');
+const pickRandomBtn = document.getElementById('pick-random-btn');
+const randomPickBoxEl = document.getElementById('random-pick-box');
 const trackerFilterBtns = document.querySelectorAll('#tracker-filters .filter-chip');
 const exportProgressBtn = document.getElementById('export-progress-btn');
 const importProgressInput = document.getElementById('import-progress-input');
 const resetProgressBtn = document.getElementById('reset-progress-btn');
 
 const dmQuickChipsEl = document.getElementById('dm-quick-chips');
+const toggleFinderBtn = document.getElementById('toggle-finder-btn');
+const finderCaretEl = document.getElementById('finder-caret');
+const patternFinderPanelEl = document.getElementById('pattern-finder-panel');
 const feedEl = document.getElementById('episodes-feed');
 const loadMoreWrapEl = document.getElementById('load-more-wrap');
 const loadMoreBtnEl = document.getElementById('load-more-btn');
@@ -197,6 +203,136 @@ function jumpToEpisode(epId) {
   if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
+// --- 5-SECOND INTERACTIVE PATTERN FINDER ---
+const PATTERN_CLUES = [
+  { clue: 'Seen before / Duplicates?', answer: 'HashSet (Day 01)', patternId: 'arrays-hashing', dayId: 'day-01' },
+  { clue: 'Same characters rearranged?', answer: '26-Slot Freq Array (Day 02)', patternId: 'arrays-hashing', dayId: 'day-02' },
+  { clue: 'Pair sum / Missing partner?', answer: 'HashMap Locker (Day 03)', patternId: 'arrays-hashing', dayId: 'day-03' },
+  { clue: 'Sorted array / Palindrome?', answer: 'Two Pointers', patternId: 'two-pointers' },
+  { clue: 'Contiguous subarray / window?', answer: 'Sliding Window', patternId: 'sliding-window' },
+  { clue: 'Brackets / Next greater?', answer: 'Stack (LIFO)', patternId: 'stack' },
+  { clue: 'Sorted search / Min-Max limit?', answer: 'Binary Search', patternId: 'binary-search' },
+  { clue: 'Combinations / Overlapping steps?', answer: 'Backtracking / 1D DP', patternId: '1d-dp' },
+];
+
+function focusPatternInTracker(patternId) {
+  trackerFilter = 'all';
+  trackerFilterBtns.forEach((b) => b.classList.toggle('active', b.dataset.filter === 'all'));
+  expandedPatterns.add(patternId);
+  setTrackerOpen(true);
+  renderTracker();
+  const target = trackerGridEl.querySelector(`[data-pattern-id="${patternId}"]`);
+  if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function renderPatternFinder() {
+  if (!patternFinderPanelEl) return;
+  patternFinderPanelEl.innerHTML = '';
+  for (const item of PATTERN_CLUES) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'finder-clue-btn';
+    btn.innerHTML = `
+      <span class="finder-clue-q">${item.clue}</span>
+      <span class="finder-clue-a">→ ${item.answer}</span>
+    `;
+    btn.addEventListener('click', () => {
+      if (item.dayId && EPISODES.some((ep) => ep.id === item.dayId)) {
+        jumpToEpisode(item.dayId);
+      } else {
+        focusPatternInTracker(item.patternId);
+      }
+    });
+    patternFinderPanelEl.appendChild(btn);
+  }
+}
+
+if (toggleFinderBtn && patternFinderPanelEl) {
+  toggleFinderBtn.addEventListener('click', () => {
+    const open = patternFinderPanelEl.hidden;
+    patternFinderPanelEl.hidden = !open;
+    toggleFinderBtn.setAttribute('aria-expanded', String(open));
+    if (finderCaretEl) finderCaretEl.textContent = open ? '▴' : '▾';
+  });
+}
+
+// --- PICK 1 UNSOLVED PROBLEM ROULETTE ---
+function pickRandomUnsolved() {
+  if (!randomPickBoxEl) return;
+  const candidates = [];
+  for (const pat of allPatterns) {
+    for (const prob of pat.problems) {
+      if (!state.problems.has(prob.id)) {
+        candidates.push({ pat, prob });
+      }
+    }
+  }
+
+  randomPickBoxEl.hidden = false;
+  if (candidates.length === 0) {
+    randomPickBoxEl.innerHTML = `
+      <div class="random-pick-inner">
+        <div>
+          <span class="badge badge-emerald">ALL MASTERED</span>
+          <p class="random-pick-title">All ${totalProblems} curated problems are solved! Keep revising with Export JSON backup.</p>
+        </div>
+        <button type="button" class="drawer-close" id="close-random-pick">✕</button>
+      </div>
+    `;
+    document.getElementById('close-random-pick').addEventListener('click', () => {
+      randomPickBoxEl.hidden = true;
+    });
+    return;
+  }
+
+  const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+  const { pat, prob } = chosen;
+  const epId = prob.reelDay ? `day-${prob.reelDay.split(' ')[1]}` : null;
+
+  randomPickBoxEl.innerHTML = `
+    <div class="random-pick-inner">
+      <div class="random-pick-meta">
+        <div class="random-pick-tags">
+          <span class="badge badge-cyan">${pat.name}</span>
+          <span class="diff-tag diff-${prob.difficulty.toLowerCase()}">${prob.difficulty}</span>
+          ${prob.reelDay ? `<span class="badge badge-gold">${prob.reelDay}</span>` : ''}
+        </div>
+        <div class="random-pick-title">${prob.title}</div>
+        <div class="muted">${pat.hint}</div>
+      </div>
+      <div class="random-pick-actions">
+        <a href="${prob.url}" target="_blank" rel="noopener noreferrer" class="btn btn-cyan btn-sm">Solve ↗</a>
+        ${epId ? `<button type="button" class="btn btn-gold btn-sm" id="random-jump-reel">See Breakdown</button>` : ''}
+        <button type="button" class="btn btn-emerald btn-sm" id="random-mark-done">✓ Mark Done</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="random-reroll">🎲 Another</button>
+        <button type="button" class="drawer-close" id="close-random-pick" aria-label="Close">✕</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('close-random-pick').addEventListener('click', () => {
+    randomPickBoxEl.hidden = true;
+  });
+  document.getElementById('random-reroll').addEventListener('click', pickRandomUnsolved);
+  document.getElementById('random-mark-done').addEventListener('click', () => {
+    state.problems.add(prob.id);
+    if (pat.problems.every((item) => state.problems.has(item.id))) {
+      state.patterns.add(pat.id);
+    }
+    saveState();
+    renderTracker();
+    pickRandomUnsolved();
+  });
+  const jumpBtn = document.getElementById('random-jump-reel');
+  if (jumpBtn && epId) {
+    jumpBtn.addEventListener('click', () => jumpToEpisode(epId));
+  }
+}
+
+if (pickRandomBtn) {
+  pickRandomBtn.addEventListener('click', pickRandomUnsolved);
+}
+
 // --- INTERACTIVE 18-PATTERN + PROBLEM TRACKER ---
 function isPatternMastered(pattern) {
   if (state.patterns.has(pattern.id)) return true;
@@ -245,6 +381,7 @@ function renderTracker() {
 
       const acc = document.createElement('div');
       acc.className = `pattern-accordion ${mastered ? 'mastered' : ''}`;
+      acc.dataset.patternId = pat.id;
 
       const row = document.createElement('div');
       row.className = 'pattern-row';
@@ -373,10 +510,6 @@ function setTrackerOpen(open) {
 toggleTrackerBtn.addEventListener('click', () => {
   setTrackerOpen(trackerBodyEl.hidden);
 });
-
-if (heroTrackerJumpEl) {
-  heroTrackerJumpEl.addEventListener('click', () => setTrackerOpen(true));
-}
 
 trackerFilterBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -666,6 +799,15 @@ function renderFeatureFlags() {
     `;
   }
 
+  if (CFG.NEXT_UP_LABEL && nextUpPillEl) {
+    nextUpPillEl.textContent = CFG.NEXT_UP_LABEL;
+    nextUpPillEl.hidden = false;
+  }
+
+  if (CFG.SUGGEST_TOPIC_URL && suggestTopicLinkEl) {
+    suggestTopicLinkEl.href = CFG.SUGGEST_TOPIC_URL;
+  }
+
   if (CFG.CLOUDFLARE_ANALYTICS_TOKEN) {
     const s = document.createElement('script');
     s.defer = true;
@@ -754,6 +896,7 @@ if (initialDay) {
 renderSeasons();
 renderSeasonDrawer();
 renderDmQuickChips();
+renderPatternFinder();
 renderTracker();
 renderEpisodes(highlightId);
 renderFeatureFlags();
