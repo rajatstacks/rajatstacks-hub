@@ -26,6 +26,9 @@ Free visual cheat sheets, multi-language code solutions (**Python, C++, Java, Ja
 - **Day 00 — 18 Core Patterns Roadmap (`ROADMAP`):** [rajatstacks-hub.pages.dev/?q=ROADMAP](https://rajatstacks-hub.pages.dev/?q=ROADMAP)
 - **Day 01 — Contains Duplicate (`HASHSET`):** [rajatstacks-hub.pages.dev/?q=HASHSET](https://rajatstacks-hub.pages.dev/?q=HASHSET)
 - **Day 02 — Valid Anagram (`ANAGRAM`):** [rajatstacks-hub.pages.dev/?q=ANAGRAM](https://rajatstacks-hub.pages.dev/?q=ANAGRAM)
+- **Day 03 — Two Sum (`TWOSUM`):** [rajatstacks-hub.pages.dev/?q=TWOSUM](https://rajatstacks-hub.pages.dev/?q=TWOSUM)
+- **Day 04 — Group Anagrams (`GROUPANA`):** [rajatstacks-hub.pages.dev/?q=GROUPANA](https://rajatstacks-hub.pages.dev/?q=GROUPANA)
+- **Day 05 — Top K Frequent Elements (`TOPKFREQ`):** [rajatstacks-hub.pages.dev/?q=TOPKFREQ](https://rajatstacks-hub.pages.dev/?q=TOPKFREQ)
 
 ---
 
