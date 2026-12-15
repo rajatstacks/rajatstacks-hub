@@ -399,7 +399,7 @@ def topKFrequent(nums: list[int], k: int) -> list[int]:
     dayLabel: 'DAY 04 / 60',
     badgeTone: 'cyan',
     dmKeyword: 'GROUPANA',
-    reelUrl: '',
+    reelUrl: 'https://www.instagram.com/p/Dg-MT06T9Mn/',
     categories: ['pattern', 'code', 'cheatsheet'],
     title: 'Group Anagrams — 26-Slot Fingerprint',
     summary:
