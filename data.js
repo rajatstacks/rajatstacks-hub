@@ -9,7 +9,7 @@ const SEASONS = [
     summary:
       'Covers all 18 core coding interview patterns using the NeetCode / Blind 75 core. Tight, visual, zero filler.',
     topics: [
-      'Arrays & Hashing (Day 04 Live)',
+      'Arrays & Hashing (Day 05 Live)',
       'Two Pointers & Sliding Window',
       'Stack & Binary Search',
       'Linked Lists, Trees & Tries',
@@ -108,6 +108,13 @@ const PATTERN_TIERS = [
             difficulty: 'Medium',
             url: 'https://leetcode.com/problems/group-anagrams/',
             reelDay: 'DAY 04',
+          },
+          {
+            id: 'lc-347',
+            title: '347. Top K Frequent Elements',
+            difficulty: 'Medium',
+            url: 'https://leetcode.com/problems/top-k-frequent-elements/',
+            reelDay: 'DAY 05',
           },
         ],
       },
@@ -302,6 +309,89 @@ const PATTERN_TIERS = [
  * Duplicate an object below at the top of EPISODES whenever you post a new Reel!
  */
 const EPISODES = [
+  {
+    id: 'day-05',
+    series: 's1',
+    dayNum: '05',
+    dayLabel: 'DAY 05 / 60',
+    badgeTone: 'cyan',
+    dmKeyword: 'TOPKFREQ',
+    reelUrl: '',
+    categories: ['pattern', 'code', 'cheatsheet'],
+    title: 'Top K Frequent Elements — Bucket Sort Floors',
+    summary:
+      'Sorting counts takes O(n log n) — and is banned. Since max frequency never exceeds array length N, use frequency as your bucket index and sweep top-down in O(n).',
+    badComplexity: 'O(n log n) Sort Counts',
+    goodComplexity: 'O(n) Time | Bucket Sort',
+    patternQuestion: '"Max frequency <= size N?" → Bucket Index = Freq in O(n).',
+    githubUrl: 'https://github.com/rajatstacks/s1-dsa-patterns/tree/main/day-05-top-k-frequent',
+    cheatSheetImg: './assets/day05_cover.png',
+    solveProblem: { label: '347. Top K Frequent Elements', url: 'https://leetcode.com/problems/top-k-frequent-elements/' },
+    practiceLinks: [
+      { label: '238. Product of Array Except Self', url: 'https://leetcode.com/problems/product-of-array-except-self/' },
+      { label: '49. Group Anagrams', url: 'https://leetcode.com/problems/group-anagrams/' },
+      { label: '1. Two Sum', url: 'https://leetcode.com/problems/two-sum/' },
+    ],
+    code: {
+      Python: `from collections import Counter
+
+def topKFrequent(nums: list[int], k: int) -> list[int]:
+    count = Counter(nums)
+    buckets = [[] for _ in range(len(nums) + 1)]
+    for n, c in count.items():
+        buckets[c].append(n)
+    res = []
+    for f in range(len(buckets) - 1, 0, -1):
+        res.extend(buckets[f])
+        if len(res) >= k:
+            return res[:k]
+    return res`,
+      'C++': `vector<int> topKFrequent(vector<int>& nums, int k) {
+    unordered_map<int, int> count;
+    for (int n : nums) count[n]++;
+    vector<vector<int>> buckets(nums.size() + 1);
+    for (const auto& [n, c] : count) buckets[c].push_back(n);
+    vector<int> res;
+    for (int f = (int)buckets.size() - 1; f > 0 && (int)res.size() < k; --f) {
+        for (int n : buckets[f]) {
+            res.push_back(n);
+            if ((int)res.size() == k) return res;
+        }
+    }
+    return res;
+}`,
+      Java: `public int[] topKFrequent(int[] nums, int k) {
+    Map<Integer, Integer> count = new HashMap<>();
+    for (int n : nums) count.put(n, count.getOrDefault(n, 0) + 1);
+    List<List<Integer>> buckets = new ArrayList<>(nums.length + 1);
+    for (int i = 0; i <= nums.length; i++) buckets.add(new ArrayList<>());
+    for (var e : count.entrySet()) buckets.get(e.getValue()).add(e.getKey());
+    int[] res = new int[k];
+    int idx = 0;
+    for (int f = buckets.size() - 1; f > 0 && idx < k; f--) {
+        for (int n : buckets.get(f)) {
+            res[idx++] = n;
+            if (idx == k) return res;
+        }
+    }
+    return res;
+}`,
+      JavaScript: `function topKFrequent(nums, k) {
+  const count = new Map();
+  for (const n of nums) count.set(n, (count.get(n) || 0) + 1);
+  const buckets = Array.from({ length: nums.length + 1 }, () => []);
+  for (const [n, c] of count.entries()) buckets[c].push(n);
+  const res = [];
+  for (let f = buckets.length - 1; f > 0; f--) {
+    for (const n of buckets[f]) {
+      res.push(n);
+      if (res.length === k) return res;
+    }
+  }
+  return res;
+}`,
+    },
+  },
   {
     id: 'day-04',
     series: 's1',
