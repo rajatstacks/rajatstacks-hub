@@ -406,7 +406,7 @@ const EPISODES = [
     dayLabel: 'DAY 05 / 60',
     badgeTone: 'cyan',
     dmKeyword: 'TOPKFREQ',
-    reelUrl: '',
+    reelUrl: 'https://www.instagram.com/p/DhBCvR4zLkn/',
     categories: ['pattern', 'code', 'cheatsheet'],
     title: 'Top K Frequent Elements — Bucket Sort Floors',
     summary:
