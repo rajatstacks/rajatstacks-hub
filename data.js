@@ -9,8 +9,8 @@ const SEASONS = [
     summary:
       'Covers all 18 core coding interview patterns using the NeetCode / Blind 75 core. Tight, visual, zero filler.',
     topics: [
-      'Arrays & Hashing (Day 05 Live)',
-      'Two Pointers & Sliding Window',
+      'Arrays & Hashing (Day 06 Complete)',
+      'Two Pointers (Day 07 Next) & Sliding Window',
       'Stack & Binary Search',
       'Linked Lists, Trees & Tries',
       'Heaps, Backtracking, Graphs & Intervals',
@@ -115,6 +115,13 @@ const PATTERN_TIERS = [
             difficulty: 'Medium',
             url: 'https://leetcode.com/problems/top-k-frequent-elements/',
             reelDay: 'DAY 05',
+          },
+          {
+            id: 'lc-238',
+            title: '238. Product of Array Except Self',
+            difficulty: 'Medium',
+            url: 'https://leetcode.com/problems/product-of-array-except-self/',
+            reelDay: 'DAY 06',
           },
         ],
       },
@@ -309,6 +316,89 @@ const PATTERN_TIERS = [
  * Duplicate an object below at the top of EPISODES whenever you post a new Reel!
  */
 const EPISODES = [
+  {
+    id: 'day-06',
+    series: 's1',
+    dayNum: '06',
+    dayLabel: 'DAY 06 / 60',
+    badgeTone: 'cyan',
+    dmKeyword: 'PREFIXPROD',
+    reelUrl: '',
+    categories: ['pattern', 'code', 'cheatsheet'],
+    title: 'Product of Array Except Self — 2-Pass Prefix x Suffix',
+    summary:
+      'Division ("/") is banned and crashes on zeros. Split every element into Left (Prefix L->R) and Right (Suffix R->L) in two clean in-place passes in O(n) time and O(1) extra space.',
+    badComplexity: 'O(n²) Loops / Ban "/"',
+    goodComplexity: 'O(n) Time | O(1) Space',
+    patternQuestion: '"Product except self without / ?" → Prefix (L->R) x Suffix (R->L).',
+    githubUrl: 'https://github.com/rajatstacks/s1-dsa-patterns/tree/main/day-06-product-except-self',
+    cheatSheetImg: './assets/day06_cover.png',
+    solveProblem: { label: '238. Product of Array Except Self', url: 'https://leetcode.com/problems/product-of-array-except-self/' },
+    practiceLinks: [
+      { label: '347. Top K Frequent Elements', url: 'https://leetcode.com/problems/top-k-frequent-elements/' },
+      { label: '125. Valid Palindrome', url: 'https://leetcode.com/problems/valid-palindrome/' },
+      { label: '49. Group Anagrams', url: 'https://leetcode.com/problems/group-anagrams/' },
+    ],
+    code: {
+      Python: `def productExceptSelf(nums: list[int]) -> list[int]:
+    n = len(nums)
+    res = [1] * n
+    pre = 1
+    for i in range(n):
+        res[i] = pre
+        pre *= nums[i]
+    post = 1
+    for i in range(n - 1, -1, -1):
+        res[i] *= post
+        post *= nums[i]
+    return res`,
+      'C++': `vector<int> productExceptSelf(vector<int>& nums) {
+    int n = (int)nums.size();
+    vector<int> res(n, 1);
+    int pre = 1;
+    for (int i = 0; i < n; ++i) {
+        res[i] = pre;
+        pre *= nums[i];
+    }
+    int post = 1;
+    for (int i = n - 1; i >= 0; --i) {
+        res[i] *= post;
+        post *= nums[i];
+    }
+    return res;
+}`,
+      Java: `public int[] productExceptSelf(int[] nums) {
+    int n = nums.length;
+    int[] res = new int[n];
+    int pre = 1;
+    for (int i = 0; i < n; i++) {
+        res[i] = pre;
+        pre *= nums[i];
+    }
+    int post = 1;
+    for (int i = n - 1; i >= 0; i--) {
+        res[i] *= post;
+        post *= nums[i];
+    }
+    return res;
+}`,
+      JavaScript: `function productExceptSelf(nums) {
+  const n = nums.length;
+  const res = new Array(n).fill(1);
+  let pre = 1;
+  for (let i = 0; i < n; i++) {
+    res[i] = pre;
+    pre *= nums[i];
+  }
+  let post = 1;
+  for (let i = n - 1; i >= 0; i--) {
+    res[i] *= post;
+    post *= nums[i];
+  }
+  return res;
+}`,
+    },
+  },
   {
     id: 'day-05',
     series: 's1',

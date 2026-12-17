@@ -29,6 +29,7 @@ Free visual cheat sheets, multi-language code solutions (**Python, C++, Java, Ja
 - **Day 03 — Two Sum (`TWOSUM`):** [rajatstacks-hub.pages.dev/?q=TWOSUM](https://rajatstacks-hub.pages.dev/?q=TWOSUM)
 - **Day 04 — Group Anagrams (`GROUPANA`):** [rajatstacks-hub.pages.dev/?q=GROUPANA](https://rajatstacks-hub.pages.dev/?q=GROUPANA)
 - **Day 05 — Top K Frequent Elements (`TOPKFREQ`):** [rajatstacks-hub.pages.dev/?q=TOPKFREQ](https://rajatstacks-hub.pages.dev/?q=TOPKFREQ)
+- **Day 06 — Product of Array Except Self (`PREFIXPROD`):** [rajatstacks-hub.pages.dev/?q=PREFIXPROD](https://rajatstacks-hub.pages.dev/?q=PREFIXPROD)
 
 ---
 
