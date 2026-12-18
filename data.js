@@ -10,7 +10,7 @@ const SEASONS = [
       'Covers all 18 core coding interview patterns using the NeetCode / Blind 75 core. Tight, visual, zero filler.',
     topics: [
       'Arrays & Hashing (Day 06 Complete)',
-      'Two Pointers (Day 07 Next) & Sliding Window',
+      'Two Pointers (Day 07 Live) & Sliding Window',
       'Stack & Binary Search',
       'Linked Lists, Trees & Tries',
       'Heaps, Backtracking, Graphs & Intervals',
@@ -130,7 +130,13 @@ const PATTERN_TIERS = [
         name: 'Two Pointers',
         hint: 'Sorted array or palindrome symmetry? Move L & R inward in O(n).',
         problems: [
-          { id: 'lc-125', title: '125. Valid Palindrome', difficulty: 'Easy', url: 'https://leetcode.com/problems/valid-palindrome/' },
+          {
+            id: 'lc-125',
+            title: '125. Valid Palindrome',
+            difficulty: 'Easy',
+            url: 'https://leetcode.com/problems/valid-palindrome/',
+            reelDay: 'DAY 07',
+          },
           { id: 'lc-15', title: '15. 3Sum', difficulty: 'Medium', url: 'https://leetcode.com/problems/3sum/' },
           { id: 'lc-11', title: '11. Container With Most Water', difficulty: 'Medium', url: 'https://leetcode.com/problems/container-with-most-water/' },
         ],
@@ -316,6 +322,80 @@ const PATTERN_TIERS = [
  * Duplicate an object below at the top of EPISODES whenever you post a new Reel!
  */
 const EPISODES = [
+  {
+    id: 'day-07',
+    series: 's1',
+    dayNum: '07',
+    dayLabel: 'DAY 07 / 60',
+    badgeTone: 'cyan',
+    dmKeyword: 'PALINDROME',
+    reelUrl: '',
+    categories: ['pattern', 'code', 'cheatsheet'],
+    title: 'Valid Palindrome — In-Place Two Pointers',
+    summary:
+      'Cloning a cleaned/reversed string wastes O(n) memory and fails O(1) space. Place Left at start and Right at end, skip non-alphanumerics, compare lowercase chars, and walk inward in O(n) time and O(1) space.',
+    badComplexity: 'O(n) Space | Clean+Rev',
+    goodComplexity: 'O(n) Time | O(1) Space',
+    patternQuestion: '"Symmetry check karna hai toh dono ends se andar aao?"',
+    githubUrl: 'https://github.com/rajatstacks/s1-dsa-patterns/tree/main/day-07-valid-palindrome',
+    cheatSheetImg: './assets/day07_cover.png',
+    solveProblem: { label: '125. Valid Palindrome', url: 'https://leetcode.com/problems/valid-palindrome/' },
+    practiceLinks: [
+      { label: '15. 3Sum', url: 'https://leetcode.com/problems/3sum/' },
+      { label: '11. Container With Most Water', url: 'https://leetcode.com/problems/container-with-most-water/' },
+      { label: '167. Two Sum II - Sorted Array', url: 'https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/' },
+    ],
+    code: {
+      Python: `def isPalindrome(s: str) -> bool:
+    l, r = 0, len(s) - 1
+    while l < r:
+        while l < r and not s[l].isalnum():
+            l += 1
+        while l < r and not s[r].isalnum():
+            r -= 1
+        if s[l].lower() != s[r].lower():
+            return False
+        l, r = l + 1, r - 1
+    return True`,
+      'C++': `bool isPalindrome(string s) {
+    int l = 0, r = (int)s.size() - 1;
+    while (l < r) {
+        while (l < r && !isalnum((unsigned char)s[l])) l++;
+        while (l < r && !isalnum((unsigned char)s[r])) r--;
+        if (tolower((unsigned char)s[l]) != tolower((unsigned char)s[r])) {
+            return false;
+        }
+        l++;
+        r--;
+    }
+    return true;
+}`,
+      Java: `public boolean isPalindrome(String s) {
+    int l = 0, r = s.length() - 1;
+    while (l < r) {
+        while (l < r && !Character.isLetterOrDigit(s.charAt(l))) l++;
+        while (l < r && !Character.isLetterOrDigit(s.charAt(r))) r--;
+        if (Character.toLowerCase(s.charAt(l)) != Character.toLowerCase(s.charAt(r))) {
+            return false;
+        }
+        l++;
+        r--;
+    }
+    return true;
+}`,
+      JavaScript: `function isPalindrome(s) {
+  let l = 0, r = s.length - 1;
+  while (l < r) {
+    while (l < r && !/[a-zA-Z0-9]/.test(s[l])) l++;
+    while (l < r && !/[a-zA-Z0-9]/.test(s[r])) r--;
+    if (s[l].toLowerCase() !== s[r].toLowerCase()) return false;
+    l++;
+    r--;
+  }
+  return true;
+}`,
+    },
+  },
   {
     id: 'day-06',
     series: 's1',
