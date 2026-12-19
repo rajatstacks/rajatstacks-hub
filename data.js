@@ -10,7 +10,7 @@ const SEASONS = [
       'Covers all 18 core coding interview patterns using the NeetCode / Blind 75 core. Tight, visual, zero filler.',
     topics: [
       'Arrays & Hashing (Day 06 Complete)',
-      'Two Pointers (Day 07 Live) & Sliding Window',
+      'Two Pointers (Day 08 Live) & Sliding Window',
       'Stack & Binary Search',
       'Linked Lists, Trees & Tries',
       'Heaps, Backtracking, Graphs & Intervals',
@@ -137,7 +137,7 @@ const PATTERN_TIERS = [
             url: 'https://leetcode.com/problems/valid-palindrome/',
             reelDay: 'DAY 07',
           },
-          { id: 'lc-15', title: '15. 3Sum', difficulty: 'Medium', url: 'https://leetcode.com/problems/3sum/' },
+          { id: 'lc-15', title: '15. 3Sum', difficulty: 'Medium', url: 'https://leetcode.com/problems/3sum/', reelDay: 'DAY 08' },
           { id: 'lc-11', title: '11. Container With Most Water', difficulty: 'Medium', url: 'https://leetcode.com/problems/container-with-most-water/' },
         ],
       },
@@ -322,6 +322,109 @@ const PATTERN_TIERS = [
  * Duplicate an object below at the top of EPISODES whenever you post a new Reel!
  */
 const EPISODES = [
+  {
+    id: 'day-08',
+    series: 's1',
+    dayNum: '08',
+    dayLabel: 'DAY 08 / 60',
+    badgeTone: 'cyan',
+    dmKeyword: 'THREESUM',
+    reelUrl: '',
+    categories: ['pattern', 'code', 'cheatsheet'],
+    title: '3Sum — Sort + Two Pointers Seesaw',
+    summary:
+      'Three nested loops hit O(n³) TLE and emit duplicates. Sort once, fix anchor i (skipping identical a), and walk L/R pointers like a sorted Two Sum (>0: R--, <0: L++) in O(n²) time.',
+    badComplexity: 'O(n³) Triple Loop',
+    goodComplexity: 'O(n²) Time | Sort + 2Ptr',
+    patternQuestion: '"Ek element fix karke baaki problem ko sorted Two Sum bana sakte hain?"',
+    githubUrl: 'https://github.com/rajatstacks/s1-dsa-patterns/tree/main/day-08-3sum',
+    cheatSheetImg: './assets/day08_cover.png',
+    solveProblem: { label: '15. 3Sum', url: 'https://leetcode.com/problems/3sum/' },
+    practiceLinks: [
+      { label: '11. Container With Most Water', url: 'https://leetcode.com/problems/container-with-most-water/' },
+      { label: '125. Valid Palindrome', url: 'https://leetcode.com/problems/valid-palindrome/' },
+      { label: '1. Two Sum', url: 'https://leetcode.com/problems/two-sum/' },
+    ],
+    code: {
+      Python: `def threeSum(nums: list[int]) -> list[list[int]]:
+    nums.sort()
+    res = []
+    for i, a in enumerate(nums):
+        if i > 0 and a == nums[i - 1]:
+            continue
+        l, r = i + 1, len(nums) - 1
+        while l < r:
+            s = a + nums[l] + nums[r]
+            if s > 0:
+                r -= 1
+            elif s < 0:
+                l += 1
+            else:
+                res.append([a, nums[l], nums[r]])
+                l += 1
+                while l < r and nums[l] == nums[l - 1]:
+                    l += 1
+    return res`,
+      'C++': `vector<vector<int>> threeSum(vector<int>& nums) {
+    sort(nums.begin(), nums.end());
+    vector<vector<int>> res;
+    int n = (int)nums.size();
+    for (int i = 0; i < n; ++i) {
+        if (i > 0 && nums[i] == nums[i - 1]) continue;
+        int l = i + 1, r = n - 1;
+        while (l < r) {
+            int s = nums[i] + nums[l] + nums[r];
+            if (s > 0) --r;
+            else if (s < 0) ++l;
+            else {
+                res.push_back({nums[i], nums[l], nums[r]});
+                ++l;
+                while (l < r && nums[l] == nums[l - 1]) ++l;
+            }
+        }
+    }
+    return res;
+}`,
+      Java: `public List<List<Integer>> threeSum(int[] nums) {
+    Arrays.sort(nums);
+    List<List<Integer>> res = new ArrayList<>();
+    for (int i = 0; i < nums.length; i++) {
+        if (i > 0 && nums[i] == nums[i - 1]) continue;
+        int l = i + 1, r = nums.length - 1;
+        while (l < r) {
+            int s = nums[i] + nums[l] + nums[r];
+            if (s > 0) r--;
+            else if (s < 0) l++;
+            else {
+                res.add(Arrays.asList(nums[i], nums[l], nums[r]));
+                l++;
+                while (l < r && nums[l] == nums[l - 1]) l++;
+            }
+        }
+    }
+    return res;
+}`,
+      JavaScript: `function threeSum(nums) {
+  nums.sort((a, b) => a - b);
+  const res = [];
+  for (let i = 0; i < nums.length; i++) {
+    if (i > 0 && nums[i] === nums[i - 1]) continue;
+    let l = i + 1, r = nums.length - 1;
+    while (l < r) {
+      const s = nums[i] + nums[l] + nums[r];
+      if (s > 0) r--;
+      else if (s < 0) l++;
+      else {
+        res.push([nums[i], nums[l], nums[r]]);
+        l++;
+        while (l < r && nums[l] === nums[l - 1]) l++;
+      }
+    }
+  }
+  return res;
+}`,
+    },
+  },
   {
     id: 'day-07',
     series: 's1',
