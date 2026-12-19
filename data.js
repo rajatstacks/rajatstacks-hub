@@ -432,7 +432,7 @@ const EPISODES = [
     dayLabel: 'DAY 07 / 60',
     badgeTone: 'cyan',
     dmKeyword: 'PALINDROME',
-    reelUrl: '',
+    reelUrl: 'https://www.instagram.com/p/DhGZbu-zD-U/',
     categories: ['pattern', 'code', 'cheatsheet'],
     title: 'Valid Palindrome — In-Place Two Pointers',
     summary:
@@ -506,7 +506,7 @@ const EPISODES = [
     dayLabel: 'DAY 06 / 60',
     badgeTone: 'cyan',
     dmKeyword: 'PREFIXPROD',
-    reelUrl: '',
+    reelUrl: 'https://www.instagram.com/p/DhDT3E7zJxb/',
     categories: ['pattern', 'code', 'cheatsheet'],
     title: 'Product of Array Except Self — 2-Pass Prefix x Suffix',
     summary:
